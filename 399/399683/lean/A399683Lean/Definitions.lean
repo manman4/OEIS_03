@@ -97,7 +97,8 @@ def UsesAtLeastThree {V : Type u} {C : Type v} (χ : Coloring V C) : Prop :=
     χ a b ≠ χ c d ∧ χ a b ≠ χ e f ∧ χ c d ≠ χ e f
 
 /-- Every three distinct vertices can be extended to five distinct vertices.
-For finite vertex types this is equivalent to having at least five vertices. -/
+For finite types with at least three vertices, this is equivalent to having
+at least five vertices. With fewer than three vertices it holds vacuously. -/
 def HasAtLeastFiveVertices (V : Type u) : Prop :=
   ∀ ⦃a b c : V⦄, Distinct3 a b c →
     ∃ x y, Distinct5 a b c x y
