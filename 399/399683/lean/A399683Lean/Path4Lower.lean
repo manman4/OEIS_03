@@ -10,7 +10,7 @@ namespace A399683Lean
 
 universe u v
 
-/-- Three edges colored with at most two colors cannot be pairwise distinct. -/
+/-- If three edges use at most two colors, two of them have the same color. -/
 theorem atMostTwo_has_no_rainbowP4
     {V : Type u} {C : Type v} {χ : Coloring V C}
     (htwo : UsesAtMostTwo χ) : ¬ HasRainbowP4 χ := by
