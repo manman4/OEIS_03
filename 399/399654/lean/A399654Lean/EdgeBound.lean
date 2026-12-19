@@ -2,7 +2,7 @@ import A399654Lean.EdgeCover
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
-# The edge bound used by 399654_01.c and 399654_03.c
+# The edge bound used by 399654_01.c, 399654_02.c and 399654_03.c
 -/
 
 namespace A399654Lean
@@ -35,7 +35,7 @@ theorem edgeMinimal_card_le_sum
       exact cycle_card L (C L) (hC L hLS).1
 
 /-- Every finite realization has a sub-realization satisfying the edge bound.
-This is the existence statement used to justify the pruning in both programs. -/
+This existence result justifies the edge bound in all three searches. -/
 theorem exists_realization_card_le_sum
     (IsCycle : Nat → Finset Edge → Prop)
     (cycle_card : ∀ L C, IsCycle L C → C.card = L)

@@ -1,7 +1,7 @@
 # A399654Lean
 
 This Lean 4 project formalizes the edge bound proved in
-[`../A399654_EDGE_BOUND_PROOF_JA.md`](../A399654_EDGE_BOUND_PROOF_JA.md) for
+[`../399654_EDGE_BOUND_PROOF_JA.md`](../399654_EDGE_BOUND_PROOF_JA.md) for
 [OEIS A399654](https://oeis.org/A399654).
 
 The abstract part treats cycles as finite subsets of an arbitrary finite edge
