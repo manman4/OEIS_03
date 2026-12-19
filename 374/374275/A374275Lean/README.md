@@ -23,7 +23,7 @@ OEISの解集合そのものです。
 
 `a374275 n` は、その解数を初めて取る最小の `k` として定義されます。
 定義自体には該当する `k` がない場合の既定値0がありますが、正の `n`
-について次を証明しているため、公開定理では既定値を使いません。
+について次を証明しているため、公開定理では既定値を使いません。ここで $`R(k)`$ は表現数です。
 
 ```math
 R(11^{2n-1})=n
@@ -37,7 +37,7 @@ Leanで形式化済みなのは次の部分です。
 - 黄金整数環 $`\mathbb Z[(1+\sqrt 5)/2]`$ のユークリッド整域性
 - 二次形式の解とノルム類の共役軌道との全単射
 - 表現数が2以上なら非自己共役な既約因子が存在すること
-- 11以外の因子対を11の因子対へ移すと、表現数を保ったまま値が小さくなること
+- 正整数 $`k`$ が $`R(k)\ge 2`$ かつ $`11\nmid k`$ を満たすとき、非自己共役な既約因子とその共役を重複度ごと11の共役因子対に置き換え、$`R(k')=R(k)`$ を満たす正整数 $`k'\lt k`$ を得られること
 - $`11^{2n-1}`$ のノルム類と共役軌道を完全に数え、各正の表現数が存在すること
 - 最小性による降下と、正の添字における11整除性
 
@@ -55,23 +55,43 @@ Leanで形式化済みなのは次の部分です。
 - `A374275Lean/Main.lean` — 公開定理の入口
 - `A374275Lean/AxiomAudit.lean` — 使用公理の監査
 
-## ビルド
+## ビルドと公理検査
 
-この `A374275Lean` ディレクトリを任意の場所へ移動した後も、そのディレクトリを
-カレントディレクトリとして次を実行できます。
+Lean 4.27.0 と Mathlib 4.27.0 を使用します。バージョンは
+`lean-toolchain`、`lakefile.toml`、`lake-manifest.json` で固定しています。
+`lakefile.toml` のある `A374275Lean` ディレクトリで実行してください。
+
+### 初回
+
+必要な Mathlib モジュールとその依存先のキャッシュを取得し、証明のビルドと公理検査を行います。
 
 ```sh
-lake update
-lake exe cache get
-lake build
-lake env lean A374275Lean/AxiomAudit.lean
+lake exe cache get \
+  Mathlib.Algebra.QuadraticAlgebra.Basic \
+  Mathlib.NumberTheory.Pell \
+  Mathlib.Tactic &&
+lake build +A374275Lean.AxiomAudit
 ```
 
-Lean 4.27.0 と Mathlib 4.27.0 を使用します。依存関係は
-`lakefile.toml`、`lean-toolchain`、`lake-manifest.json` で
-固定されています。プロジェクトファイルに絶対パスへの依存はありません。
-`.lake/` は生成キャッシュなので移動対象に含める必要はありません。
+### 2回目以降
 
-`GoldenRing.lean` のユークリッド整域構成は、Barinder S. Banwait による
-Ramanujan--Nagell 形式化の smart-rounding の構成を、判別式5の実二次環へ
-適用したものです。該当箇所の帰属はソース冒頭にも記載しています。
+```sh
+lake build +A374275Lean.AxiomAudit
+```
+
+変更がなければ、Lake は前回の公理検査の結果を再表示します。
+`Build completed successfully` と表示され、9定理の依存公理が
+`propext`、`Classical.choice`、`Quot.sound` の範囲に収まることを確認してください。
+
+プロジェクトはディレクトリごと移動できます。移動先では初回の手順で
+`.lake/` を再生成できます。
+
+## GoldenRing.lean の出典とライセンス
+
+[GoldenRing.lean](A374275Lean/GoldenRing.lean) のユークリッド整域の構成は、
+Barinder S. Banwait による Ramanujan–Nagell 定理の形式化
+[Helpers.lean](https://github.com/BarinderBanwait/ramanujan_nagell/blob/master/RamanujanNagell/Helpers.lean)
+を基にしています。判別式5の実二次環に合わせ、商の各座標を独立に最も近い整数へ丸め、
+余りの絶対ノルムが除数の絶対ノルムより小さくなることを証明しています。
+
+`GoldenRing.lean` には [Apache License 2.0](LICENSE-Apache-2.0.txt) が適用されます。

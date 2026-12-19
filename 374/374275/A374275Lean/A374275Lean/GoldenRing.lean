@@ -1,11 +1,17 @@
 /-
 Copyright (c) 2026 Seiichi Manyama. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+SPDX-License-Identifier: Apache-2.0
+License text: ../LICENSE-Apache-2.0.txt
 Authors: Seiichi Manyama
 
-The Euclidean-domain construction follows the smart-rounding pattern used by
-Barinder S. Banwait in the Ramanujan--Nagell formalization (Apache-2.0),
-adapted here to the real quadratic ring of discriminant 5.
+The Euclidean-domain construction is adapted from the smart-rounding
+construction in Barinder S. Banwait's Ramanujan–Nagell formalization.
+Copyright (c) 2026 Barinder S. Banwait. All rights reserved.
+https://github.com/BarinderBanwait/ramanujan_nagell/blob/master/RamanujanNagell/Helpers.lean
+
+For the real quadratic ring of discriminant 5, this version rounds the
+two quotient coordinates independently and proves the remainder bound
+using the absolute norm.
 -/
 
 import Mathlib.Algebra.QuadraticAlgebra.Basic
