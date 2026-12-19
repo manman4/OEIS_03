@@ -68,12 +68,12 @@ C_n(t)=(1-t)^n(1+t)^{6n}=\sum_{k\geq0}c_k t^k
 および
 
 ```math
-(k+1)c_{k+1}=5nc_k-(7n-k+1)c_{k-1}
+(k+1)c_{k+1}=5nc_k-(7n-k+1)c_{k-1}\qquad(k\geq1)
 ```
 
 を得ます。
 
-さらに Lean で $`k`$ に関する帰納法を行い、
+$`n\geq2`$ に対し、Lean で $`k`$ に関する帰納法を行い、
 
 ```math
 c_k\gt0,
@@ -88,8 +88,11 @@ c_k\gt0,
 \frac{c_k}{c_{k-1}}\gt\frac{2n}{k}
 ```
 
-に対応します。$`k=n-1`$ とすれば $`c_{n-1}\gt0`$、従って
-$`a(n)\gt0`$ が従います。
+に対応します。
+
+$`n\geq2`$ では、$`k=n-1`$ と置くと $`c_{n-1}\gt0`$ なので $`a(n)\gt0`$ です。
+また、元の母関数方程式の定数項から $`a(0)=1`$ が分かり、
+係数表示と $`c_0=1`$ から $`a(1)=1`$ が分かります。
 
 ## 主な定理
 
@@ -119,14 +122,18 @@ $`a(n)\gt0`$ が従います。
 
 `lean-toolchain` と `lake-manifest.json` により Lean 4.27.0 と
 Mathlib 4.27.0 を固定しています。`lakefile.toml` のあるプロジェクトルートで
-次を実行してください。
+必要な Mathlib キャッシュを取得し、証明のビルドと公理検査を行います。
 
 ```sh
-lake update
-lake exe cache get
-lake build
-lake env lean A365218Lean/AxiomAudit.lean
+lake exe cache get \
+  Mathlib.RingTheory.LaurentSeries \
+  Mathlib.RingTheory.PowerSeries.Derivative \
+  Mathlib.RingTheory.PowerSeries.Substitution &&
+lake build +A365218Lean.AxiomAudit
 ```
+
+依存関係に変更がなければ、2回目以降は
+`lake build +A365218Lean.AxiomAudit` だけで確認できます。
 
 証明には `sorry`、`admit`、`sorryAx`、プロジェクト独自の公理を使用しません。
 公理監査では Mathlib が通常使用する `propext`、`Classical.choice`、

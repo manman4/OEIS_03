@@ -3,9 +3,10 @@ import A365218Lean.CoefficientRecurrence
 /-!
 # Positivity of A365218
 
-The proof follows the ratio estimate c_k / c_(k-1) > 2*n/k for
-1 ≤ k ≤ n-1. In Lean it is convenient to clear the positive denominators
-and prove the equivalent product inequality.
+For n ≥ 2, we clear the positive denominators in the estimate
+c_k / c_(k-1) > 2*n/k for 1 ≤ k ≤ n-1 and prove the resulting
+inequality by induction. Taking k = n-1 gives positivity of a(n).
+The cases a(0) = a(1) = 1 follow directly from the coefficient formula.
 -/
 
 noncomputable section

@@ -65,10 +65,10 @@ Formal differentiation and coefficient comparison give
 and
 
 ```math
-(k+1)c_{k+1}=5nc_k-(7n-k+1)c_{k-1}.
+(k+1)c_{k+1}=5nc_k-(7n-k+1)c_{k-1}\qquad(k\geq1).
 ```
 
-Lean then proves simultaneously, by induction on $`k`$, that
+For $`n\geq2`$, Lean proves simultaneously by induction on $`k`$ that
 
 ```math
 c_k\gt0,
@@ -83,7 +83,9 @@ The second inequality is the denominator-free form of
 \frac{c_k}{c_{k-1}}\gt\frac{2n}{k}.
 ```
 
-Taking $`k=n-1`$ proves $`c_{n-1}\gt0`$, hence $`a(n)\gt0`$.
+For $`n\geq2`$, taking $`k=n-1`$ gives $`c_{n-1}\gt0`$ and hence $`a(n)\gt0`$.
+The constant term of the original equation gives $`a(0)=1`$, and the
+coefficient formula gives $`a(1)=1`$ since $`c_0=1`$.
 
 ## Main formal results
 
@@ -118,14 +120,19 @@ equation. No analytic convergence assumption is used.
 ## Reproducing the verification
 
 Lean 4.27.0 and Mathlib 4.27.0 are pinned by `lean-toolchain` and
-`lake-manifest.json`. From the project root, run:
+`lake-manifest.json`. From the directory containing `lakefile.toml`, fetch the
+required Mathlib cache entries and build the proofs with the axiom audit.
 
 ```sh
-lake update
-lake exe cache get
-lake build
-lake env lean A365218Lean/AxiomAudit.lean
+lake exe cache get \
+  Mathlib.RingTheory.LaurentSeries \
+  Mathlib.RingTheory.PowerSeries.Derivative \
+  Mathlib.RingTheory.PowerSeries.Substitution &&
+lake build +A365218Lean.AxiomAudit
 ```
+
+For subsequent checks with unchanged dependencies, run only
+`lake build +A365218Lean.AxiomAudit`.
 
 The proof contains no `sorry`, `admit`, `sorryAx`, or project-specific axiom.
 The standard axioms reported through Mathlib may include `propext`,

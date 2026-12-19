@@ -5,13 +5,13 @@ import A365218Lean.Definitions
 
 For fixed n, write
 
-(1-t)^n * (1+t)^(6*n) = sum k, c_k t^k.
+C(t) = (1-t)^n * (1+t)^(6*n) = sum k, c_k t^k.
 
 Differentiating gives
 
 (1-t^2) C'(t) = n * (5-7*t) * C(t),
 
-and hence
+and comparing coefficients gives, for k ≥ 1,
 
 (k+1) * c_(k+1) = 5*n*c_k - (7*n-k+1)*c_(k-1).
 -/
