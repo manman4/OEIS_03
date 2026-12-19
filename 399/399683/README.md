@@ -16,7 +16,7 @@ See [Erdős problem #1105](https://www.erdosproblems.com/1105) for the
 problem statement. An elementary proof of the cases
 `k = 3, 4`, which lie outside Yuan's `k >= 5` theorem, is recorded in
 [`PATH_SMALL_CASES_JA.md`](PATH_SMALL_CASES_JA.md).  Its Lean 4
-formalization is in [`lean/`](lean/).
+formalization is in [`A399683Lean/`](A399683Lean/).
 
 ## Naive computation
 
