@@ -25,12 +25,20 @@ the usual statement that the graph has exactly the cycle lengths in `S`.
   minimal realization destroys every cycle of at least one target length.
 - `subset_biUnion_selected_cycles` proves that one selected cycle of each
   target length covers every edge of a minimal realization.
+- `eq_biUnion_selected_cycles_and_partial_subset` shows that their union is
+  exactly the edge set of that realization. Any partial union stays within
+  that edge set, even when cycles share edges.
 - `edgeMinimal_card_le_sum` derives the cardinality bound for a minimal
   realization, and `exists_realization_card_le_sum` gives the abstract
   existence theorem.
 - `exists_spanning_subgraph_card_le_sum` states the concrete graph result: a
   finite simple graph realizing `S` has a spanning subgraph that realizes the
   same `S` and has at most `sum_{L in S} L` edges.
+- `exists_graphRealizes_iff_exists_card_le_sum` proves that a spectrum is
+  realizable on `n` vertices if and only if it is realizable on `n` vertices
+  within the edge bound.
+- `exists_edgeless_of_empty_spectrum` specializes the
+  bound to the empty spectrum, giving a spanning subgraph with zero edges.
 
 ## Reproducible build
 

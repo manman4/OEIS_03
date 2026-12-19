@@ -51,4 +51,18 @@ theorem subset_biUnion_selected_cycles
     exists_length_all_cycles_contain_edge hMinimal he
   exact Finset.mem_biUnion.mpr ⟨L, hLS, hAll (C L) (hC L hLS).1 (hC L hLS).2⟩
 
+/-- The selected cycles have union exactly `H`, even if some share edges.
+Selecting only the lengths in a subset of `S` gives an edge set contained in `H`. -/
+theorem eq_biUnion_selected_cycles_and_partial_subset
+    {IsCycle : Nat → Finset Edge → Prop}
+    {H : Finset Edge} {S : Finset Nat} (hMinimal : EdgeMinimal IsCycle H S)
+    (C : Nat → Finset Edge) (hC : ∀ L ∈ S, IsCycle L (C L) ∧ C L ⊆ H) :
+    H = S.biUnion C ∧ ∀ T ⊆ S, T.biUnion C ⊆ H := by
+  have hsub : ∀ T ⊆ S, T.biUnion C ⊆ H := by
+    intro T hTS e he
+    obtain ⟨L, hLT, heL⟩ := Finset.mem_biUnion.mp he
+    exact (hC L (hTS hLT)).2 heL
+  exact ⟨Finset.Subset.antisymm (subset_biUnion_selected_cycles hMinimal C hC)
+    (hsub S Finset.Subset.rfl), hsub⟩
+
 end A399654Lean

@@ -26,8 +26,8 @@ theorem edgeMinimal_card_le_sum
     simp only [C, dif_pos hLS]
     exact Classical.choose_spec ((hMinimal.1 L).2 hLS)
   calc
-    H.card ≤ (S.biUnion C).card :=
-      Finset.card_le_card (subset_biUnion_selected_cycles hMinimal C hC)
+    H.card = (S.biUnion C).card :=
+      congrArg Finset.card (eq_biUnion_selected_cycles_and_partial_subset hMinimal C hC).1
     _ ≤ ∑ L ∈ S, (C L).card := Finset.card_biUnion_le
     _ = ∑ L ∈ S, L := by
       apply Finset.sum_congr rfl

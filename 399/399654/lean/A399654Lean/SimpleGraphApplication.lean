@@ -121,4 +121,28 @@ theorem exists_spanning_subgraph_card_le_sum
   · rw [hHEdges]
     simpa using hECard
 
+/-- For a fixed number of vertices, imposing the edge bound preserves
+realizability of the target spectrum in both directions. -/
+theorem exists_graphRealizes_iff_exists_card_le_sum (n : Nat) (S : Finset Nat) :
+    (∃ G : SimpleGraph (Fin n), GraphRealizes G S) ↔
+      ∃ H : SimpleGraph (Fin n), GraphRealizes H S ∧
+        H.edgeSet.ncard ≤ ∑ L ∈ S, L := by
+  classical
+  constructor
+  · rintro ⟨G, hG⟩
+    obtain ⟨H, _, hH, hcard⟩ := exists_spanning_subgraph_card_le_sum G S hG
+    exact ⟨H, hH, hcard⟩
+  · rintro ⟨H, hH, _⟩
+    exact ⟨H, hH⟩
+
+/-- A graph with empty cycle spectrum has a spanning subgraph with the same
+spectrum and no edges. -/
+theorem exists_edgeless_of_empty_spectrum
+    (n : Nat) (G : SimpleGraph (Fin n)) (hG : GraphRealizes G ∅) :
+    ∃ H : SimpleGraph (Fin n), H ≤ G ∧ GraphRealizes H ∅ ∧ H.edgeSet.ncard = 0 := by
+  classical
+  obtain ⟨H, hsub, hH, hcard⟩ := exists_spanning_subgraph_card_le_sum G ∅ hG
+  have hz : H.edgeSet.ncard ≤ 0 := by simpa using hcard
+  exact ⟨H, hsub, hH, Nat.le_zero.mp hz⟩
+
 end A399654Lean
