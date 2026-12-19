@@ -4,9 +4,11 @@ import A306646Lean.Definitions
 # Exactness of the coefficient formula
 
 This file proves that the natural-number division in every summand is exact.
-The key binomial identity is
+For `j ≥ 1` and `r ≥ 1` the key binomial identity is
 
 `j * choose (j - 1) (r - 1) = r * choose j r`.
+
+For `r = 0`, the product `r * choose j r` is zero, so divisibility is immediate.
 -/
 
 namespace A306646Lean
@@ -49,5 +51,10 @@ theorem summand_mul_index {n k j : ℕ} (hk : 0 < k) (hj0 : 1 ≤ j)
     summand n k j * j = n * Nat.choose j (n - k * j) := by
   unfold summand
   exact Nat.div_mul_cancel (index_dvd_n_mul_choose hk hj0 hj)
+
+/-- For a positive row index below the column index, the sum is empty. -/
+theorem a306646_eq_zero_of_lt {n k : ℕ} (hn : 0 < n) (h : n < k) :
+    a306646 n k = 0 := by
+  simp [a306646, hn.ne', Nat.div_eq_of_lt h]
 
 end A306646Lean

@@ -7,4 +7,7 @@ only Lean/Mathlib's standard logical axioms (`propext`, and where needed
 -/
 
 #print axioms A306646Lean.index_dvd_n_mul_choose
+#print axioms A306646Lean.summand_mul_index
+#print axioms A306646Lean.a306646_eq_zero_of_lt
 #print axioms A306646Lean.prime_dvd_a306646
+#print axioms A306646Lean.a306646_one_mod_prime

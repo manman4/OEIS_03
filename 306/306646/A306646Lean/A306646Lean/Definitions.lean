@@ -5,9 +5,9 @@ import Mathlib.Order.Interval.Finset.Nat
 /-!
 # Definitions for A306646
 
-For `n > 0`, the OEIS coefficient formula is
+For `n > 0` and `k ≥ 1`, the OEIS coefficient formula is
 
-`n * ∑ j = 1..⌊n / k⌋, choose j (n - k * j) / j`.
+`∑ j = 1..⌊n / k⌋, (n * choose j (n - k * j)) / j`.
 
 The summand below performs the division in `ℕ`.  The fact that the division is
 exact for every index in the summation range is proved in
@@ -25,7 +25,7 @@ def summand (n k j : ℕ) : ℕ :=
 /--
 The square array A306646, expressed using its finite coefficient formula.
 
-The special value at `n = 0` is the constant coefficient `k + 1` of
+For columns `k ≥ 1`, the value at `n = 0` is the constant coefficient `k + 1` of
 `(k + 1 - x^k) / (1 - x^k - x^(k+1))`.
 -/
 def a306646 (n k : ℕ) : ℕ :=
