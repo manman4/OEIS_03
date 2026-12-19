@@ -8,7 +8,7 @@ An unofficial Japanese translation of the problem statement is available in
 
 The edge bound shared by the candidate-spectrum searches is proved in
 [`399654_EDGE_BOUND_PROOF_JA.md`](399654_EDGE_BOUND_PROOF_JA.md).  Its Lean 4
-formalization is in [`lean/`](lean/).
+formalization is in [`A399654Lean/`](A399654Lean/).
 
 For a simple undirected graph `G` on `n` vertices, its cycle set is
 
