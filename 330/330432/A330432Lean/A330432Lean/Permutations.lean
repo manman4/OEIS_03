@@ -62,6 +62,45 @@ theorem A330432Permutation.satisfies {n : ℕ}
     (p : A330432Permutation n) : SatisfiesA330432 n p.values :=
   p.2
 
+/-- The reverse list is a valid permutation, including the empty case. -/
+theorem reverse_oneTo_valid (n : ℕ) :
+    (oneTo n).reverse.Perm (oneTo n) ∧ SatisfiesA330432 n (oneTo n).reverse := by
+  refine ⟨List.reverse_perm _, List.forall₂_iff_get.mpr ⟨List.length_reverse, ?_⟩⟩
+  intro i hi hj
+  have hx : i < n := by simpa using hj
+  simp only [List.get_eq_getElem, List.getElem_reverse, oneTo, List.getElem_range'_1,
+    List.length_range']
+  convert le_mul_reverseValue (n := n) (k := 1 + i) (by omega) (by omega) using 2
+  omega
+
+/-- List index i represents position i + 1 in the permutation. -/
+theorem A330432Permutation.le_mul_getElem {n : ℕ} (p : A330432Permutation n)
+    (i : ℕ) (hi : i < p.values.length) :
+    n ≤ (1 + i) * p.values[i] := by
+  have hj : i < (oneTo n).length := by simpa using hi
+  simpa only [List.get_eq_getElem, oneTo, List.getElem_range'_1] using
+    (List.forall₂_iff_get.mp p.satisfies).2 i hi hj
+
+/-- At position 1 the inequality forces the largest value. -/
+theorem A330432Permutation.first_value {n : ℕ} (p : A330432Permutation n) (hn : 1 ≤ n) :
+    p.values[0]'(by simpa using hn) = n := by
+  have h : 0 < p.values.length := by simpa using hn
+  have ht := p.le_mul_getElem 0 h
+  simp only [Nat.add_zero, Nat.one_mul] at ht
+  exact Nat.le_antisymm (p.mem_values_iff.mp (List.getElem_mem h)).2 ht
+
+/-- The value 1 must occur, and only position n can contain it. -/
+theorem A330432Permutation.last_value {n : ℕ} (p : A330432Permutation n) (hn : 1 ≤ n) :
+    p.values[n - 1]'(by rw [p.length_values]; omega) = 1 := by
+  have hm : 1 ∈ p.values := p.mem_values_iff.mpr ⟨le_rfl, hn⟩
+  obtain ⟨i, hi, hv⟩ := List.mem_iff_getElem.mp hm
+  have ht := p.le_mul_getElem i hi
+  rw [hv, Nat.mul_one] at ht
+  have hb : i < n := by simpa using hi
+  have he : i = n - 1 := by omega
+  subst i
+  exact hv
+
 theorem A330432Permutation.ext_values {n : ℕ}
     {p q : A330432Permutation n} (h : p.values = q.values) : p = q := by
   apply Subtype.ext

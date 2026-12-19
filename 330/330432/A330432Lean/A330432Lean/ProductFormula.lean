@@ -31,14 +31,41 @@ theorem allowedSet_card {n k : ℕ} (hk : 0 < k) :
   rw [allowedSet_eq_Icc hk]
   exact Nat.card_Icc _ _
 
+/-- The value at position k in the reverse permutation satisfies the inequality. -/
+theorem le_mul_reverseValue {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    n ≤ k * (n - k + 1) := by
+  have h := Nat.mul_le_mul_right (n - k) hk
+  rw [Nat.one_mul] at h
+  rw [Nat.mul_add, Nat.mul_one]
+  omega
+
+theorem ceilDiv_le_reverseValue {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    n ⌈/⌉ k ≤ n - k + 1 :=
+  (ceilDiv_le_iff_le_mul hk).2 (le_mul_reverseValue hk hkn)
+
+/-- The k largest values are all allowed at position k. -/
+theorem Icc_subset_allowedSet {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    Icc (n - k + 1) n ⊆ allowedSet n k := by
+  rw [allowedSet_eq_Icc hk]
+  exact Icc_subset_Icc (ceilDiv_le_reverseValue hk hkn) le_rfl
+
+/-- Each factor is positive, even after excluding the k − 1 previous values. -/
+theorem factor_pos {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    0 < n - k + 2 - (n ⌈/⌉ k) := by
+  have := ceilDiv_le_reverseValue hk hkn
+  omega
+
+/-- Neither subtraction in a factor truncates its value. -/
+theorem factor_cast_int {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    ((n - k + 2 - (n ⌈/⌉ k) : ℕ) : ℤ) = (n : ℤ) - k + 2 - (n ⌈/⌉ k : ℕ) := by
+  have := factor_pos hk hkn
+  omega
+
 theorem allowedSet_card_sub {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
     (allowedSet n k).card - (k - 1) =
       n - k + 2 - (n ⌈/⌉ k) := by
   rw [allowedSet_card hk]
-  have hmul : n ≤ k * n := by
-    simpa using Nat.mul_le_mul_right n hk
-  have hceil : n ⌈/⌉ k ≤ n :=
-    (ceilDiv_le_iff_le_mul hk).2 hmul
+  have := ceilDiv_le_reverseValue hk hkn
   omega
 
 theorem choiceProduct_allowed_range (n start len used : ℕ)

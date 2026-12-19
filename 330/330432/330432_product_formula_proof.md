@@ -2,139 +2,125 @@
 
 ## 1. 定義と結論
 
-<code>[n] = {1,2,...,n}</code> とする。A330432 は、<code>[n]</code> の置換
+$`[n] = \{1,2,\ldots,n\}`$ とする。A330432 は、$`[n]`$ の置換
 
-$$
+```math
 \sigma=(\sigma(1),\sigma(2),\ldots,\sigma(n))
-$$
+```
 
 で
 
-$$
+```math
 k\sigma(k)\geq n\qquad(1\leq k\leq n)
-$$
+```
 
-を満たすものの個数 <code>a(n)</code> である。
+を満たすものの個数 $`a(n)`$ である。
 
 結論は
 
-$$
-\boxed{\displaystyle
-a(0)=1,\qquad
-a(n)=\prod_{k=1}^{n}
-\left(n-k+2-\left\lceil\frac{n}{k}\right\rceil\right)
-\quad(n\geq1)}
-$$
+```math
+\boxed{\displaystyle a(0)=1,\qquad a(n)=\prod_{k=1}^{n} \bigl(n-k+2-\lceil\frac{n}{k}\rceil\bigr) \quad(n\geq1)}
+```
 
 である。以下、この公式を定義から証明する。
 
 ## 2. 各位置で許される値
 
-<code>n >= 1</code> を固定する。位置 <code>k</code> における条件は
+$`n \geq 1`$ を固定する。位置 $`k`$ における条件は
 
-$$
+```math
 k\sigma(k)\geq n
-$$
+```
 
-である。ここで <code>k >= 1</code> だから <code>k</code> は正であり、
-両辺を <code>k</code> で割ると
+である。ここで $`k \geq 1`$ だから $`k`$ は正であり、
+両辺を $`k`$ で割ると
 
-$$
+```math
 \sigma(k)\geq\frac{n}{k}
-$$
+```
 
-を得る。さらに <code>sigma(k)</code> は整数なので、これは
+を得る。さらに $`\sigma(k)`$ は整数なので、これは
 
-$$
-\sigma(k)\geq\left\lceil\frac{n}{k}\right\rceil
-$$
+```math
+\sigma(k)\geq\lceil\frac{n}{k}\rceil
+```
 
 と同値である。
 
-そこで、位置 <code>k</code> で許される値の集合を
+そこで、位置 $`k`$ で許される値の集合を
 
-$$
-A_k=
-\left[
-\left\lceil\frac{n}{k}\right\rceil,n
-\right]\cap\mathbb Z
-$$
+```math
+A_k=\bigl[\lceil\frac{n}{k}\rceil,n\bigr]\cap\mathbb{Z}
+```
 
 と定める。このとき
 
-$$
-|A_k|=n-\left\lceil\frac{n}{k}\right\rceil+1.
-$$
+```math
+|A_k|=n-\lceil\frac{n}{k}\rceil+1.
+```
 
 したがって、求める置換は
 
-$$
+```math
 \sigma(k)\in A_k\qquad(1\leq k\leq n)
-$$
+```
 
 を満たす置換にほかならない。
 
 ## 3. 許容集合は入れ子になる
 
-<code>k</code> が増加すると <code>n/k</code> は減少するので、
+$`k`$ が増加すると $`n/k`$ は減少するので、
 
-$$
-\left\lceil\frac{n}{k+1}\right\rceil
-\leq
-\left\lceil\frac{n}{k}\right\rceil.
-$$
+```math
+\lceil\frac{n}{k+1}\rceil \leq \lceil\frac{n}{k}\rceil.
+```
 
 よって
 
-$$
+```math
 A_1\subseteq A_2\subseteq\cdots\subseteq A_n.
-$$
+```
 
 この入れ子構造が積公式の本質である。
 
 ## 4. 位置を順番に埋める
 
-位置 <code>1,2,...,n</code> をこの順に埋める。
+位置 $`1,2,\ldots,n`$ をこの順に埋める。
 
-位置 <code>k</code> を埋める直前に、位置 <code>1,...,k-1</code> には相異なる
-<code>k-1</code> 個の値がすでに入っているとする。各 <code>i &lt; k</code> について
+位置 $`k`$ を埋める直前に、位置 $`1,\ldots,k-1`$ には相異なる
+$`k-1`$ 個の値がすでに入っているとする。各 $`i \lt k`$ について
 
-$$
+```math
 \sigma(i)\in A_i\subseteq A_k
-$$
+```
 
-だから、使用済みの <code>k-1</code> 個の値はすべて <code>A_k</code> に属している。
+だから、使用済みの $`k-1`$ 個の値はすべて $`A_k`$ に属している。
 
-したがって、位置 <code>k</code> で選べる未使用の値の個数は、どの有効な
+したがって、位置 $`k`$ で選べる未使用の値の個数は、どの有効な
 部分置換から出発したかによらず
 
-$$
+```math
 |A_k|-(k-1)
-$$
+```
 
-である。<code>|A_k|</code> を代入すると
+である。$`|A_k|`$ を代入すると
 
-$$
-\begin{aligned}
-|A_k|-(k-1)
-&=n-\left\lceil\frac{n}{k}\right\rceil+1-(k-1)\\
-&=n-k+2-\left\lceil\frac{n}{k}\right\rceil.
-\end{aligned}
-$$
+```math
+\begin{aligned} |A_k|-(k-1) &=n-\lceil\frac{n}{k}\rceil+1-(k-1)\\ &=n-k+2-\lceil\frac{n}{k}\rceil. \end{aligned}
+```
 
 従って乗法原理により、すべての位置を埋める方法の総数は
 
-$$
-\prod_{k=1}^{n}
-\left(n-k+2-\left\lceil\frac{n}{k}\right\rceil\right)
-$$
+```math
+\prod_{k=1}^{n} \bigl(n-k+2-\lceil\frac{n}{k}\rceil\bigr)
+```
 
 である。
 
 この構成では各位置に許容集合から値を選び、同じ値を二度選ばない。
-<code>n</code> 個の位置を埋め終わると <code>[n]</code> の
-<code>n</code> 個の値をすべてちょうど一度使っているので、
-得られる列は確かに <code>[n]</code> の置換である。
+$`n`$ 個の位置を埋め終わると $`[n]`$ の
+$`n`$ 個の値をすべてちょうど一度使っているので、
+得られる列は確かに $`[n]`$ の置換である。
 逆に、条件を満たす置換は位置を順に読むことでこの構成から一意に
 得られる。
 
@@ -142,160 +128,133 @@ $$
 
 ## 5. 各因子が正であること
 
-積の各因子が負または 0 にならないことも直接確認できる。
-<code>A_k</code> は少なくとも
+$`1\leq k\leq n`$ とする。
+$`A_k`$ は少なくとも
 
-$$
-[n-k+1,n]\cap\mathbb Z
-$$
+```math
+[n-k+1,n]\cap\mathbb{Z}
+```
 
-を含む。実際、この集合の最小値 <code>n-k+1</code> について
+を含む。実際、この集合の最小値 $`n-k+1`$ について
 
-$$
-\begin{aligned}
-k(n-k+1)-n
-&=kn-k^2+k-n\\
-&=(k-1)(n-k)\\
-&\geq0
-\end{aligned}
-$$
+```math
+\begin{aligned} k(n-k+1)-n &=kn-k^2+k-n\\ &=(k-1)(n-k)\\ &\geq0 \end{aligned}
+```
 
-だからである。従って <code>|A_k| >= k</code> であり、
+だからである。従って $`|A_k| \geq k`$ であり、
 
-$$
+```math
 |A_k|-(k-1)\geq1.
-$$
+```
 
-よって積のすべての因子は正整数である。なお、この議論は逆順置換
+よって積のすべての因子は正整数である。$`k\leq n`$ でもあるので、
+Lean で各因子を自然数の引き算で計算しても、整数の引き算で計算しても同じ値になる。
 
-$$
+また、各位置 $`k`$ に $`n-k+1`$ を置く逆順置換
+
+```math
 (n,n-1,\ldots,1)
-$$
+```
 
-が常に条件を満たすことも示している。
+も条件を満たす。
 
 ## 6. 両端の値
 
-### <code>sigma(1) = n</code>
+以下では $`n\geq1`$ とする。
+
+### $`\sigma(1) = n`$
 
 位置 1 では
 
-$$
-\sigma(1)\geq\left\lceil\frac{n}{1}\right\rceil=n.
-$$
+```math
+\sigma(1)\geq\lceil\frac{n}{1}\rceil=n.
+```
 
-一方 <code>sigma(1) &lt;= n</code> なので、
+一方 $`\sigma(1) \leq n`$ なので、
 
-$$
+```math
 \boxed{\sigma(1)=n}.
-$$
+```
 
-これは <code>A_1 = {n}</code> と同じことである。
+これは $`A_1 = \{n\}`$ と同じことである。
 
-### <code>sigma(n) = 1</code>
+### $`\sigma(n) = 1`$
 
-値 1 を位置 <code>k</code> に置けるための条件は
+値 1 を位置 $`k`$ に置けるための条件は
 
-$$
+```math
 k\cdot1\geq n.
-$$
+```
 
-<code>1 &lt;= k &lt;= n</code> の範囲では、これは
-<code>k = n</code> の場合にのみ成立する。
+$`1\leq k\leq n`$ の範囲では、これは
+$`k = n`$ の場合にのみ成立する。
 置換は値 1 を必ず一度使うので、
 
-$$
+```math
 \boxed{\sigma(n)=1}.
-$$
+```
 
-従って OEIS のコメント
+従って、OEIS のコメントにある $`\sigma(1)=n`$ と $`\sigma(n)=1`$ はともに定義から従う。
 
-~~~text
-sigma(1) = n and sigma(n) = 1.
-~~~
+## 7. $`n = 0`$ と OFFSET
 
-も定義から直ちに従う。
+$`n = 0`$ の場合、空集合の置換は空置換ただ一つであり、
+条件の添字範囲も空である。従って
 
-## 7. <code>n = 0</code> と OFFSET
-
-<code>n = 0</code> の場合、空集合の置換は空置換ただ一つであり、
-条件の添字範囲も
-空である。従って
-
-$$
+```math
 a(0)=1.
-$$
+```
 
-積公式の右辺も空積を 1 と定めれば <code>n = 0</code> にそのまま
+積公式の右辺も空積を 1 と定めれば $`n = 0`$ にそのまま
 拡張できる。よって A330432 の OFFSET 0 と初項
-<code>a(0) = 1</code> は整合している。
+$`a(0) = 1`$ は整合している。
 
-<code>n = 1</code> では因子は
+$`n = 1`$ では因子は
 
-$$
-1-1+2-\left\lceil\frac11\right\rceil=1
-$$
+```math
+1-1+2-\lceil\frac{1}{1}\rceil=1
+```
 
-であり、<code>a(1) = 1</code> となる。
+であり、$`a(1) = 1`$ となる。
 
-## 8. 例: <code>n = 5</code>
+## 8. $`n=5`$ の例
 
 各位置で残る選択肢数は
 
-$$
-\begin{array}{c|c|c|c}
-k & \lceil 5/k\rceil & |A_k| & |A_k|-(k-1)\\
-\hline
-1 & 5 & 1 & 1\\
-2 & 3 & 3 & 2\\
-3 & 2 & 4 & 2\\
-4 & 2 & 4 & 1\\
-5 & 1 & 5 & 1
-\end{array}
-$$
+```math
+\begin{array}{c|c|c|c} k & \lceil 5/k\rceil & |A_k| & |A_k|-(k-1)\\ \hline 1 & 5 & 1 & 1\\ 2 & 3 & 3 & 2\\ 3 & 2 & 4 & 2\\ 4 & 2 & 4 & 1\\ 5 & 1 & 5 & 1 \end{array}
+```
 
 なので
 
-$$
+```math
 a(5)=1\cdot2\cdot2\cdot1\cdot1=4.
-$$
+```
 
-これは A330432 の値 `a(5)=4` と一致する。
+これは A330432 の値 $`a(5)=4`$ と一致する。
 
 ## 9. 実装との対応
 
-整数除算だけを使う場合、
+`330432_01.c` では、各 $`k`$ に対し、整数除算の商と余りから $`\lceil n/k\rceil`$ を求める。
 
-~~~text
-ceil(n/k) = n/k + (n mod k != 0 ? 1 : 0)
-~~~
+```c
+const int quotient = n / k;
+const int ceiling = quotient + (n % k != 0 ? 1 : 0);
+const int factor = n - k + 2 - ceiling;
+```
 
-と安全に計算できる。従って 330432_01.c は各 <code>k</code> について
-
-~~~text
-factor = n - k + 2 - ceil(n/k)
-result *= factor
-~~~
-
-を実行している。
-
-必要な演算は <code>n</code> 回の正整数乗算だけであり、
-置換の全探索や推測による
-枝刈りは使用していない。出力が機械整数を超えるため、実装では
-基数 <code>10^9</code> の可変長非負整数を使って積を厳密に保持している。
+積の初期値を 1 とし、各因子を順に掛ける。積を求めるための乗算は $`n`$ 回で、
+置換を列挙する必要はない。積が機械整数の範囲を超えても厳密に保持できるよう、
+基数 $`10^9`$ の可変長非負整数を使っている。
 
 ## 10. 結論
 
 A330432 の定義を満たす置換の個数は、許容集合の入れ子構造により
 
-$$
-\boxed{\displaystyle
-a(0)=1,\qquad
-a(n)=\prod_{k=1}^{n}
-\left(n-k+2-\left\lceil\frac{n}{k}\right\rceil\right)
-\quad(n\geq1)}
-$$
+```math
+\boxed{\displaystyle a(0)=1,\qquad a(n)=\prod_{k=1}^{n} \bigl(n-k+2-\lceil\frac{n}{k}\rceil\bigr) \quad(n\geq1)}
+```
 
 で厳密に与えられる。
 
-参考: [OEIS A330432](https://oeis.org/A330432)
+[Lean による証明と検証方法](A330432Lean/README.md) · [OEIS A330432](https://oeis.org/A330432)
