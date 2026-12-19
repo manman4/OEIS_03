@@ -37,7 +37,7 @@ Leanで形式化済みなのは次の部分です。
 - 黄金整数環 $`\mathbb Z[(1+\sqrt 5)/2]`$ のユークリッド整域性
 - 二次形式の解とノルム類の共役軌道との全単射
 - 表現数が2以上なら非自己共役な既約因子が存在すること
-- 正整数 $`k`$ が $`R(k)\ge 2`$ かつ $`11\nmid k`$ を満たすとき、非自己共役な既約因子とその共役を重複度ごと11の共役因子対に置き換え、$`R(k')=R(k)`$ を満たす正整数 $`k'\lt k`$ を得られること
+- 正整数 $`k`$ が $`R(k)\ge 2`$ かつ $`11\nmid k`$ を満たすとき、非自己共役な既約因子とその共役を、重複度を保って11の共役因子対に置き換えることで、$`R(k')=R(k)`$ を満たす正整数 $`k'\lt k`$ を得られること
 - $`11^{2n-1}`$ のノルム類と共役軌道を完全に数え、各正の表現数が存在すること
 - 最小性による降下と、正の添字における11整除性
 
@@ -92,6 +92,6 @@ lake build +A374275Lean.AxiomAudit
 Barinder S. Banwait による Ramanujan–Nagell 定理の形式化
 [Helpers.lean](https://github.com/BarinderBanwait/ramanujan_nagell/blob/master/RamanujanNagell/Helpers.lean)
 を基にしています。判別式5の実二次環に合わせ、商の各座標を独立に最も近い整数へ丸め、
-余りの絶対ノルムが除数の絶対ノルムより小さくなることを証明しています。
+除数が0でないときに余りの絶対ノルムが除数の絶対ノルムより小さくなることを証明しています。
 
-`GoldenRing.lean` には [Apache License 2.0](LICENSE-Apache-2.0.txt) が適用されます。
+`GoldenRing.lean` には [Apache License 2.0](LICENSE-Apache-2.0) が適用されます。

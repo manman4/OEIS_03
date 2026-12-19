@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Seiichi Manyama. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
-License text: ../LICENSE-Apache-2.0.txt
+License text: ../LICENSE-Apache-2.0
 Authors: Seiichi Manyama
 
 The Euclidean-domain construction is adapted from the smart-rounding
