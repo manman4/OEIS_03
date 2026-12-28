@@ -85,7 +85,10 @@
  *      the relaxed dp is the exact one.) For a child, the parent's front is an upper
  *      bound too; the child's own front is looked up only if that bound does not prune.
  *      Let cS, cT, cA count the remaining center elements that can still go to S,
- *      to T, or to at least one side, respectively. For each feasible completion,
+ *      to T, or to at least one side, respectively. For 49..90 we may reduce cS
+ *      and cT to the clique bounds proved in cliqueCap, and cA to min(cA,cS+cT).
+ *      These are still upper bounds on the respective additions from C.
+ *      For each feasible completion,
  *      there exists a pair (a, b) on the front that bounds the contributions of
  *      the groups in (P5) to |S| and |T|, respectively, from above. The pair may
  *      depend on the completion. Let e_S and e_T count the exceptional numbers
@@ -98,10 +101,15 @@
  *      total increment and the product is nondecreasing, fix X+Y at its maximum.
  *      The feasible X form an integer interval; the product is largest at the
  *      feasible integer nearest (X+Y)/2. When all of C is decided, the exact dp
- *      gives the exact value. With 77, the dp without the conditions for 77 is an upper
- *      bound first; then for each choice of G_7, the dp of the later groups without them
- *      bounds that choice, and the dp with them is computed only for the choices that
- *      can still beat the best value. When the parallel tasks are made, a cheaper bound
+ *      gives the exact value. For 49..90, fix the center and omit the constraints
+ *      from G_7 and 77 on the later groups. Their resulting front bounds the
+ *      suffix for every choice of G_7. Given contributions a,b from G_7, the
+ *      best product over this front and the splits in (P3) is nondecreasing
+ *      in each of a,b: this holds for every fixed pair and split. Thus the least
+ *      b that can beat the incumbent cannot increase with a. Skip choices below
+ *      this threshold. For the rest enforce the G_7 constraints, first testing
+ *      a bound without the 77 restrictions if 77 is used, then the exact dp.
+ *      When the parallel tasks are made, a cheaper bound
  *      is used: groups with largest k <= 3 by the exact table of their fronts, the
  *      other remaining elements free.
  *
@@ -1071,6 +1079,32 @@ static long cheapBound(const Ctx *c, int j, const Mask *m) {
     return best;
 }
 
+/* (P7) Partition the eligible remaining elements into cliques. Two elements
+   conflict on one side if their ratio already occurs on the opposite side.
+   By (P2), at most one member of each clique can be added to this side. */
+static int cliqueCap(const Ctx *c, int j, int bit, const uint16_t *opposite) {
+    int label[MAXN], count = 0;
+    for (int i = j; i < K_; ++i) {
+        if (!(c->ok[j][i] & bit)) {
+            label[i] = -1;
+            continue;
+        }
+        int r = 0;
+        for (; r < count; ++r) {
+            int q = j;
+            for (; q < i; ++q)
+                if (label[q] == r && !opposite[rid_[cen_[q]][cen_[i]]])
+                    break;
+            if (q == i)
+                break;
+        }
+        if (r == count)
+            ++count;
+        label[i] = r;
+    }
+    return count;
+}
+
 /* (P7) full bound: all groups by dp, remaining center elements by where they still fit */
 static long fullBound(const Ctx *c, int j) {
     int cS = 0, cT = 0, cA = 0;
@@ -1078,6 +1112,14 @@ static long fullBound(const Ctx *c, int j) {
         cS += c->ok[j][q] & 1;
         cT += c->ok[j][q] >> 1;
         cA += c->ok[j][q] != 0;
+    }
+    if (special7_) {
+        if (c->xs >= 2 && cT > 1)
+            cT = cliqueCap(c, j, 2, c->cntS);
+        if (c->ys >= 2 && cS > 1)
+            cS = cliqueCap(c, j, 1, c->cntT);
+        if (cA > cS + cT)
+            cA = cS + cT;
     }
     const uint8_t *p = c->front[j];
     long best = 0;
@@ -1147,11 +1189,38 @@ static bool beats(const Ctx *c, const Front *f, int a, int b, long value) {
     return false;
 }
 
+/* Index the G_7 choices by their contributions a, b, leaving the DP order
+   intact. Row a has a sentinel at b = m - a + 1 since a + b <= m. */
+static int *order7_;
+static int begin7_[MAXM + 1][MAXM + 2];
+
+static void indexSeven(void) {
+    const int m = gsz_[0], count = exactL_->nLv[0];
+    const Choice *ch = exactL_->lv[0];
+    int sizes[MAXM + 1][MAXM + 1] = {{0}};
+    for (int i = 0; i < count; ++i)
+        ++sizes[ch[i].a][ch[i].b];
+    int pos = 0;
+    for (int a = 0; a <= m; ++a) {
+        for (int b = 0; b <= m - a; ++b) {
+            begin7_[a][b] = pos;
+            pos += sizes[a][b];
+        }
+        begin7_[a][m - a + 1] = pos;
+    }
+    free(order7_);
+    order7_ = xcalloc((size_t)count, sizeof *order7_);
+    for (int i = 0; i < count; ++i) {
+        const int a = ch[i].a, b = ch[i].b;
+        order7_[begin7_[a][b] + (--sizes[a][b])] = i;
+    }
+}
+
 static void leaf(Ctx *c, Mask used) {
     const long current = readBest();
     long value = current;
     int needA = -1, needB = -1, split = 1;
-    if (!exactL_->rules77) {
+    if (!special7_) {
         const Front f = dp(c, exactL_, 0, used); /* exact groups (P5) */
         for (size_t t = 0; t < f.len; ++t) {
             const int a = f.p[2 * t], b = f.p[2 * t + 1];
@@ -1168,35 +1237,47 @@ static void leaf(Ctx *c, Mask used) {
             return;
         reconstruct(c, 0, used, needA, needB);
     } else {
-        /* (P9) With 77, G_7 is taken here choice by choice. Without the conditions for 77
-           the groups give an upper bound (exact_), so a choice is skipped when that bound
-           cannot beat the value found so far. These partial fronts are not stored. */
-        const Front g = dp(c, &exact_, 0, used);
-        if (!beats(c, &g, 0, 0, current))
-            return;
         const Layout *L = exactL_;
         const Mask key = makeKey(L, 0, &used);
         Mask after = key;
-        for (int i = 0; i < L->nLv[0]; ++i) {
-            const Choice *o = &L->lv[0][i];
-            if (!compatible(o, &key))
+        /* Dropping all constraints from G_7 and 77 bounds the suffix.
+           Compute every threshold before another dp call invalidates upper. */
+        const Front upper = dp(c, &exact_, 1, used);
+        const int m = gsz_[0];
+        int threshold[MAXM + 1];
+        for (int a = 0, b = m + 1; a <= m; ++a) {
+            while (b > 0 && beats(c, &upper, a, b - 1, current))
+                --b;
+            threshold[a] = b;
+        }
+        for (int left = 0; left <= m; ++left) {
+            if (threshold[left] > m - left)
                 continue;
-            const Front up = dp(c, &exact_, 1, advance(&exact_, 0, &key, o));
-            if (!beats(c, &up, o->a, o->b, value))
-                continue;
-            const Mask next = advance(L, 0, &key, o);
-            const Front sub = dp(c, L, 1, next);
-            for (size_t t = 0; t < sub.len; ++t) {
-                const int a = o->a + sub.p[2 * t], b = o->b + sub.p[2 * t + 1];
-                int j = 1;
-                const long v = bestSplit(c->xs + extraS_ + a, c->ys + extraT_ + b, &j);
-                if (v > value) {
-                    value = v;
-                    needA = a;
-                    needB = b;
-                    split = j;
-                    c->choice[0] = i;
-                    after = next;
+            const int end = begin7_[left][m - left + 1];
+            for (int u = begin7_[left][threshold[left]]; u < end; ++u) {
+                const int i = order7_[u];
+                const Choice *o = &L->lv[0][i];
+                if (!compatible(o, &key))
+                    continue;
+                if (L->rules77) {
+                    const Front up = dp(c, &exact_, 1, advance(&exact_, 0, &key, o));
+                    if (!beats(c, &up, o->a, o->b, value))
+                        continue;
+                }
+                const Mask next = advance(L, 0, &key, o);
+                const Front sub = dp(c, L, 1, next);
+                for (size_t t = 0; t < sub.len; ++t) {
+                    const int a = o->a + sub.p[2 * t], b = o->b + sub.p[2 * t + 1];
+                    int j = 1;
+                    const long v = bestSplit(c->xs + extraS_ + a, c->ys + extraT_ + b, &j);
+                    if (v > value) {
+                        value = v;
+                        needA = a;
+                        needB = b;
+                        split = j;
+                        c->choice[0] = i;
+                        after = next;
+                    }
                 }
             }
         }
@@ -1382,6 +1463,8 @@ static void setCase(int k) {
     relCT_ = pcCheck_ | (side_[1] == 1 ? rel77_ : 0);
     relCS_ = side_[1] == 2 ? rel77_ : 0;
     exactL_ = side_[1] != 0 ? &full_ : &exact_;
+    if (special7_)
+        indexSeven();
     firstInit_ = side_[0] != 0 || side_[1] != 0;
 }
 
@@ -1395,7 +1478,11 @@ static long computeTerm(int n, long previous, long long *nodes) {
     depth_ = K_ < SPLIT_DEPTH ? K_ : SPLIT_DEPTH;
     *nodes = 0;
     const int nCases = nEx_ == 0 ? 1 : (nEx_ == 1 ? 2 : 5);
-    for (int k = 0; k < nCases; ++k) {
+    /* Try 49 in S and 77 in T first when both exist. This only affects
+       how soon a good lower bound is found. All five cases are searched. */
+    static const int order[5] = {2, 0, 1, 3, 4};
+    for (int step = 0; step < nCases; ++step) {
+        const int k = nCases == 5 ? order[step] : step;
         setCase(k);
         for (int t = 0; t < nThreads_; ++t) /* exact fronts depend on the case */
             clearMemo(&ctx_[t].exact);
