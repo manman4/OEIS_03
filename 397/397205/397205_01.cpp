@@ -37,9 +37,14 @@
 // the gain. From 77 on, also pass mixed ratios to the outside groups
 // and allow omission of 49 even when it is feasible inside H.
 //
-// After the core search, a group only needs the forbidden ratios
-// and the two sizes. Coefficient ranges 1..floor(n/p) shrink with p,
-// so discarded ratios cannot recur. For each left size keep the
+// For n>=49 the 7i group and the tests for 49 require the actual
+// core sets. For 49<=n<=76, record which sides allow 49 and choose
+// its placement after processing the ordinary groups. For n>=77,
+// decide its placement or omission before processing those groups.
+// At each ordinary group, the forbidden ratios determine the feasible
+// continuations. Track the two sizes to evaluate the product.
+// Coefficient ranges 1..floor(n/p) shrink with p, so discarded ratios
+// cannot recur. For each left size keep the
 // greatest right size, then drop dominated pairs. In upper bounds
 // retain just ratios 2, 3, 3/2 between groups: this can only add
 // feasible choices. No bound prunes a strict improvement.
