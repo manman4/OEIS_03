@@ -12,3 +12,4 @@ import A397205Lean.Bridge
 import A397205Lean.Candidates
 import A397205Lean.Frontier
 import A397205Lean.Search
+import A397205Lean.Seven

@@ -90,4 +90,15 @@ import A397205Lean
 #print axioms A397205Lean.candidate_iff
 #print axioms A397205Lean.single_nonempty
 #print axioms A397205Lean.reduced_maximum
+#print axioms A397205Lean.Smooth.dvd
+#print axioms A397205Lean.Smooth.mul
+#print axioms A397205Lean.Smooth.not_seven
+#print axioms A397205Lean.residual_iff
+#print axioms A397205Lean.smooth_five
+#print axioms A397205Lean.core_iff
+#print axioms A397205Lean.seven_partition
+#print axioms A397205Lean.Inside.avoid
+#print axioms A397205Lean.Inside.coeff
+#print axioms A397205Lean.products_core
+#print axioms A397205Lean.placement_tests
 
