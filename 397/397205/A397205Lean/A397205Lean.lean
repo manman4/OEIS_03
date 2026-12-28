@@ -2,3 +2,13 @@ import A397205Lean.Definitions
 import A397205Lean.Bounds
 import A397205Lean.Normalize
 import A397205Lean.Singles
+import A397205Lean.Representatives
+import A397205Lean.Groups
+import A397205Lean.Ratios
+import A397205Lean.Reduced
+import A397205Lean.Collisions
+import A397205Lean.FortyNine
+import A397205Lean.Bridge
+import A397205Lean.Candidates
+import A397205Lean.Frontier
+import A397205Lean.Search
