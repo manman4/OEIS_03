@@ -84,12 +84,17 @@
  *      conditions allow more choices, so its pairs dominate the exact ones. (Otherwise
  *      the relaxed dp is the exact one.) For a child, the parent's front is an upper
  *      bound too; the child's own front is looked up only if that bound does not prune.
- *      With (a, b) a pair of that front and cS, cT, cA the numbers of remaining center
- *      elements that can still go to S, to T, to some side, every completion has
- *      |S| <= X0 + i and |T| <= Y0 + j, where X0 = x + a + 1 + e_S, Y0 = y + b + 1 + e_T
- *      (e_S, e_T: the exceptional numbers in S, in T), i <= cS + F - 1, j <= cT + F - 1
- *      and i + j <= cA + F - 1 (the 1s and the F - 1 come from (P3)). The program
- *      maximizes X*Y over these constraints. Since the capacities allow the full
+ *      Let cS, cT, cA count the remaining center elements that can still go to S,
+ *      to T, or to at least one side, respectively. For each feasible completion,
+ *      there exists a pair (a, b) on the front that bounds the contributions of
+ *      the groups in (P5) to |S| and |T|, respectively, from above. The pair may
+ *      depend on the completion. Let e_S and e_T count the exceptional numbers
+ *      in S and T, and let i and j count the additions to S and T from the remaining
+ *      center elements and the F - 1 primes other than the common prime in (P3).
+ *      Then |S| <= X0 + i and |T| <= Y0 + j, where X0 = x + a + 1 + e_S and
+ *      Y0 = y + b + 1 + e_T. We have i <= cS + F - 1, j <= cT + F - 1 and
+ *      i + j <= cA + F - 1. The program maximizes X*Y over these constraints
+ *      for each pair and takes the largest bound. Since the capacities allow the full
  *      total increment and the product is nondecreasing, fix X+Y at its maximum.
  *      The feasible X form an integer interval; the product is largest at the
  *      feasible integer nearest (X+Y)/2. When all of C is decided, the exact dp
