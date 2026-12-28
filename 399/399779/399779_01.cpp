@@ -2,8 +2,7 @@
 // Maximum size F(n) of a subset of {1,...,n} such that x does not divide
 // y*z for x != y and x != z. The two factors y and z may coincide.
 //
-// clang++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror 399779_01.cpp -o
-// 399779_01
+// clang++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror 399779_01.cpp -o 399779_01
 // ./399779_01 [--force | --no-bfile] [nmax]    (1 <= nmax <= 1000, default 1000)
 // Print n and F(n) to stdout, with progress on stderr. Save the same rows
 // to b399779.txt in the working directory unless --no-bfile is specified.
@@ -30,13 +29,15 @@
 // q divides another member), and x/gcd(x,y) is composite (1 is excluded
 // by the square test, and a prime quotient contradicts the x/p property).
 //
-// For n<=1000 at most one prime factor >=23 occurs in any x, even counting
-// multiplicity, since 2*23^2 > 1000. For p>=31 the cofactor x/p is composite
-// and <=32. Its odd part belongs to {1,3,5,7,9,11,13,15,21,25,27}. Equal
-// odd parts for different x would make one cofactor divide the other,
-// which is impossible by the x/p property. Thus at most 11 members use a
-// prime >=31, each such prime needs two members, and there are 10 smaller
-// primes. Consequently r=|P| <= 10+floor(11/2)=15.
+// For n <= 1000, each x in this minimum-size optimal H has at most one
+// prime factor >= 23, counting multiplicity. Otherwise its third factor
+// gives x >= 2*23^2 > 1000. For a prime p >= 31 dividing x, the cofactor
+// x/p is composite and <= 32. Its odd part belongs to
+// {1,3,5,7,9,11,13,15,21,25,27}. For distinct members, equal odd parts
+// would make one cofactor divide the other, contradicting the x/p
+// property. Thus at most 11 members use a prime >= 31. Each such prime
+// needs two members, and there are 10 primes below 31. Consequently
+// r=|P| <= 10+floor(11/2)=15.
 //
 // Relabel the primes in P in increasing order by the first r primes.
 // Values cannot increase and divisibility of products is unchanged because
@@ -136,6 +137,8 @@ void init(int limit) {
             by_prime[pi[top[x]] - 1].add(i);
             for (int j = 0; j < i; ++j) {
                 int y = val[j], g = std::gcd(x, y);
+                // If this pair fails, no minimum-size optimal H contains both x and y,
+                // so all forbidden triples containing this pair may be skipped.
                 if (y * y % x == 0 || x * x % y == 0 || omega[x / g] < 2 || omega[y / g] < 2)
                     continue;
                 adj[0][i].add(j);
@@ -144,7 +147,6 @@ void init(int limit) {
                     int z = val[k];
                     if (y * z % x && x * z % y && x * y % z)
                         continue;
-                    // An omitted triple contains a pair already incompatible.
                     ban[i][j].add(k);
                     ban[j][i].add(k);
                     ban[i][k].add(j);
@@ -158,7 +160,8 @@ void init(int limit) {
 
 // An edge means the pair passes the pair tests and no selected element
 // completes a forbidden triple with it. Future triples are checked later.
-// After selecting i, remove triples involving i from the induced graph.
+// After selecting i, remove the edge between remaining candidates j and k
+// whenever {i, j, k} is a forbidden triple.
 Set take(Set pool, int d, int i) {
     chosen[d] = val[i];
     pool.keep(adj[d][i]);
