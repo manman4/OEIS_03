@@ -62,8 +62,9 @@ theorem row_best {xs : List α} {x : α} (h : x ∈ xs) :
 theorem by_size {xs : List α} {x : α} (h : x ∈ xs) :
     ∃ v, row right (xs.filter (fun y => left y == left x)) = some v ∧
       v ∈ xs ∧ Dominates left right v x := by
-  obtain ⟨v,e,k⟩ := row_best right (List.mem_filter.mpr
-    (show x ∈ xs ∧ (left x == left x) = true from ⟨h,by simp⟩))
+  have hx' : x ∈ xs.filter (fun y => left y == left x) :=
+    List.mem_filter.mpr ⟨h,by simp⟩
+  obtain ⟨v,e,k⟩ := row_best right hx'
   obtain ⟨hv,hx⟩ := List.mem_filter.mp (row_mem right e)
   exact ⟨v,e,hv,(eq_of_beq hx).ge,k⟩
 
