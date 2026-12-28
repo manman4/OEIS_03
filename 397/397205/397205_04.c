@@ -159,8 +159,9 @@
  *         224 MiB memos. A full memo may cause recomputation, not lost solutions.
  *         For n >= 91 the prime 7 stays in the center, which is much slower.
  * Usage:  ./397205_04 N        computes a(1..N), N <= MAXN (default 140)
- * Output: the terms on stdout as "1, 2, 4, ...", a witness and the time for each n
- *         on stderr, and the b-file b397205_04.txt ("n a(n)" per line), rewritten
+ * Output: each result, time, node count and witness go to stderr as computed.
+ *         After all N terms succeed, stdout gets one line: "1, 2, 4, ...".
+ *         The b-file b397205_04.txt ("n a(n)" per line) is rewritten
  *         atomically after each new term. A node count prefixed by >= has
  *         reached the diagnostic counter limit; this does not affect the search.
  * Restart: the whole b-file is parsed, including a final row without a newline.
@@ -245,14 +246,9 @@ static const char *const lockName = "b397205_04.txt.lock";
 
 /* ------------------------------------------------------------------ errors */
 
-static bool lineOpen = false; /* stdout holds an unfinished line of terms */
-
 static void fail(const char *format, ...) __attribute__((noreturn, format(printf, 1, 2)));
 
 static void fail(const char *format, ...) {
-    if (lineOpen)
-        printf("\n");
-    fflush(stdout);
     fprintf(stderr, "Error: ");
     va_list args;
     va_start(args, format);
@@ -1588,8 +1584,9 @@ static void writeAll(const long *a, int count) {
 static void usage(FILE *out) {
     fprintf(out,
             "Usage: 397205_04 N   (1 <= N <= %d)\n"
-            "Computes a(1..N) of A397205, prints them on stdout (witnesses on stderr) and\n"
-            "keeps the b-file %s up to date. Saved terms are recomputed and compared.\n",
+            "Computes a(1..N) of A397205 with progress and witnesses on stderr.\n"
+            "Prints the complete list on stdout at the end. Updates %s after each\n"
+            "new term. Saved terms in range are recomputed and compared.\n",
             MAXN, bfileName);
 }
 
@@ -1600,10 +1597,13 @@ static void printSet(const char *name, int *x, int count) {
             x[j] = x[j - 1];
             x[j - 1] = t;
         }
-    fprintf(stderr, " %s = {", name);
-    for (int i = 0; i < count; ++i)
-        fprintf(stderr, i == 0 ? "%d" : ", %d", x[i]);
-    fprintf(stderr, "}");
+    fprintf(stderr, "  %s = {", name);
+    for (int i = 0; i < count; ++i) {
+        if (i != 0)
+            fputs(i % 14 == 0 ? ",\n       " : ", ", stderr);
+        fprintf(stderr, "%d", x[i]);
+    }
+    fputs("}\n", stderr);
 }
 
 int main(int argc, char **argv) {
@@ -1671,18 +1671,19 @@ int main(int argc, char **argv) {
         } else {
             writeAll(a, n);
         }
-        if (printf(n == 1 ? "%ld" : ", %ld", value) < 0 || fflush(stdout) != 0)
-            fail("writing to stdout");
-        lineOpen = true;
         const double seconds =
             (double)(t1.tv_sec - t0.tv_sec) + 1e-9 * (double)(t1.tv_nsec - t0.tv_nsec);
-        fprintf(stderr, "a(%d) = %ld = %d*%d,", n, value, ns, nt);
-        printSet("S", S, ns);
-        printSet("T", T, nt);
-        fprintf(stderr, "  (%.2f s, %s%lld nodes%s)\n", seconds,
+        fprintf(stderr, "a(%d) = %ld = %d * %d  (%.2f s, %s%lld nodes%s)\n",
+                n, value, ns, nt, seconds,
                 nodes == LLONG_MAX ? ">=" : "", nodes,
                 sharedFull_ ? "; shared memo full, increasing SHARED_BITS may help" : "");
+        printSet("S", S, ns);
+        printSet("T", T, nt);
+        fputc('\n', stderr);
     }
+    for (int n = 1; n <= lastN; ++n)
+        if (printf(n == 1 ? "%ld" : ", %ld", a[n]) < 0)
+            fail("writing to stdout");
     if (printf("\n") < 0 || fflush(stdout) != 0)
         fail("writing to stdout");
     return EXIT_SUCCESS;
