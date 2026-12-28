@@ -101,4 +101,23 @@ import A397205Lean
 #print axioms A397205Lean.Inside.coeff
 #print axioms A397205Lean.products_core
 #print axioms A397205Lean.placement_tests
+#print axioms A397205Lean.mem_primeList
+#print axioms A397205Lean.prime_order
+#print axioms A397205Lean.trial_iff
+#print axioms A397205Lean.remove_spec
+#print axioms A397205Lean.mem_core
+#print axioms A397205Lean.ordinary_list
+#print axioms A397205Lean.core_small
+#print axioms A397205Lean.core_large
+#print axioms A397205Lean.outside_unique
+#print axioms A397205Lean.small_iff
+#print axioms A397205Lean.rejected_seven
+#print axioms A397205Lean.exceptional_groups
+#print axioms A397205Lean.seven_outside
+#print axioms A397205Lean.smooth_reduced
+#print axioms A397205Lean.seven_group_iff
+#print axioms A397205Lean.partition_H
+#print axioms A397205Lean.core_excludes_seven
+#print axioms A397205Lean.scaled_valid
+#print axioms A397205Lean.small_coefficient
 

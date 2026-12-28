@@ -13,3 +13,4 @@ import A397205Lean.Candidates
 import A397205Lean.Frontier
 import A397205Lean.Search
 import A397205Lean.Seven
+import A397205Lean.Partition

@@ -1,4 +1,5 @@
 import A397205Lean.Seven
+import A397205Lean.Reduced
 
 /-! The group constructor, including trial division and the special
 coefficients excluded from the 7-group. -/
@@ -131,6 +132,61 @@ theorem seven_outside (hi : n ≤ 97) (hx : 7*i ∈ box n) :
       exact (by decide : ¬11 ≤ 7) (h 11 (by decide) (by decide))
     · rw [e] at h
       exact (by decide : ¬13 ≤ 7) (h 13 (by decide) (by decide))
+
+theorem smooth_reduced {j : ℕ} (a : Smooth 5 i) (b : Smooth 5 j) :
+    Smooth 5 (reduced i j).1 ∧ Smooth 5 (reduced i j).2 :=
+  ⟨a.dvd (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left i j)),
+    b.dvd (Nat.div_dvd_of_dvd (Nat.gcd_dvd_right i j))⟩
+
+theorem seven_group_iff (hi : n ≤ 97) (hx : 7*i ∈ box n) :
+    small i ↔ Smooth 7 (7*i) ∧ 7*i ≠ 49 := by
+  have z := seven_outside hi hx
+  have d := rejected_seven hi hx
+  obtain ⟨a,b⟩ := mem_box.mp hx
+  by_cases h : small i
+  · have r : ¬(7*i=49 ∨ 7*i=77 ∨ 7*i=91) := fun e => d.mpr e h
+    exact iff_of_true h ⟨by by_contra e; exact r (Or.inr (z.mp e)),fun e => r (Or.inl e)⟩
+  · exact iff_of_false h (fun f => ((d.mp h).elim f.2 (fun e => z.mpr e f.1)))
+
+theorem partition_H (lo : 49 ≤ n) (hi : n ≤ 97) (hx : x ∈ box n) :
+    Smooth 7 x ↔ x ∈ coreSet n ∨ (∃ i, x=7*i ∧ small i) ∨ x=49 := by
+  rw [core_large lo hi hx]
+  constructor
+  · intro h
+    by_cases e : x=49
+    · exact Or.inr (Or.inr e)
+    rcases seven_partition hi hx h e with k | ⟨i,_,rfl⟩
+    · exact Or.inl k
+    · exact Or.inr (Or.inl ⟨i,rfl,(seven_group_iff hi hx).mpr ⟨h,e⟩⟩)
+  · rintro (h | ⟨i,rfl,h⟩ | rfl)
+    · exact fun p hp d => (h p hp d).trans (by decide)
+    · exact ((seven_group_iff hi hx).mp h).1
+    · intro p hp d
+      exact Nat.le_of_dvd (by decide) (hp.dvd_of_dvd_pow (show p ∣ 7^2 from d))
+
+theorem core_excludes_seven (lo : 49 ≤ n) (hi : n ≤ 97)
+    (h : x ∈ coreSet n) : ¬7 ∣ x :=
+  ((core_large lo hi (mem_core.mp h).1).mp h).not_seven
+
+theorem scaled_valid {s t : Side} (hp : 0 < p) :
+    Valid (s.image (fun a => p*a)) (t.image (fun a => p*a)) ↔ Valid s t := by
+  constructor
+  · intro h a ha b hb c hc d hd e
+    have r := h (mem_image_of_mem _ ha) (mem_image_of_mem _ hb)
+      (mem_image_of_mem _ hc) (mem_image_of_mem _ hd) ((scale_products hp).mpr e)
+    exact ⟨Nat.eq_of_mul_eq_mul_left hp r.1,Nat.eq_of_mul_eq_mul_left hp r.2⟩
+  · intro h x hx y hy z hz w hw e
+    obtain ⟨a,ha,rfl⟩ := mem_image.mp hx
+    obtain ⟨b,hb,rfl⟩ := mem_image.mp hy
+    obtain ⟨c,hc,rfl⟩ := mem_image.mp hz
+    obtain ⟨d,hd,rfl⟩ := mem_image.mp hw
+    have r := h ha hb hc hd ((scale_products hp).mp e)
+    exact ⟨congrArg (p*·) r.1,congrArg (p*·) r.2⟩
+
+theorem small_coefficient (hi : n ≤ 97) (hx : 7*i ∈ box n) (h : small i) :
+    i ∈ box 13 ∧ Smooth 5 i := by
+  obtain ⟨a,b⟩ := mem_box.mp hx
+  exact ⟨mem_box.mpr ⟨by omega,by omega⟩,(small_iff (by omega) (by omega)).mp h⟩
 
 end A397205Lean
 
