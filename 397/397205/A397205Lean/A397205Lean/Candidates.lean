@@ -13,7 +13,8 @@ variable {l r : Prop} [Decidable l] [Decidable r] {x y a b : ℕ}
 theorem placed_eq (l r : Prop) [Decidable l] [Decidable r] (x y : ℕ) :
     placed l r x y = x*y + max (if l then y else 0) (if r then x else 0) := by
   by_cases hl : l <;> by_cases hr : r <;>
-    simp [placed,hl,hr,Nat.add_mul,Nat.mul_add] <;> split <;> omega
+    simp [placed,hl,hr,Nat.add_mul,Nat.mul_add]
+  split <;> omega
 
 theorem placed_attained (l r : Prop) [Decidable l] [Decidable r] (x y : ℕ) :
     (l ∧ placed l r x y = (x+1)*y) ∨ (r ∧ placed l r x y = x*(y+1)) ∨
