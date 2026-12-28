@@ -11,10 +11,11 @@
  *      (then the large primes are 7 and the primes >= 11). A number <= n with two large
  *      prime factors, counted with multiplicity, is called exceptional: these are 49
  *      and 77 (if <= n) for 49 <= n <= 90 (7*13 = 91 and 11*11 = 121 are > n), and none
- *      otherwise (p*q > n for p, q > sqrt(n)). No number <= n has three (7^3 > 140).
+ *      otherwise (p*q > n for p, q > sqrt(n)). In the exceptional range even
+ *      the smallest product of three large primes, 7^3, exceeds n.
  *      For a large p let G_p = {kp : k <= n/p, kp not exceptional}; the numbers <= n
  *      without a large prime factor form the center C. Write x = l*k with l = p for x
- *      in G_p and l = 1 for x in C; then k has no large prime factor (if 7 is large:
+ *      in G_p and l = 1 for x in C; then k has no large prime factor (for 49..90:
  *      k <= 90/13 < 7 for p >= 13, k <= 8 with k != 7 for p = 11, and k <= 12 with
  *      k != 7, 11 for p = 7; otherwise k <= n/p < sqrt(n)). So if no exceptional
  *      number is in S or T, the large primes of s*t, with multiplicity, determine the
@@ -29,26 +30,26 @@
  *        (b) ST_g and ST_h are disjoint for all groups g != h.
  *      Proof. Let st = s't' with (s, t) != (s', t'); then s != s' and t != t'. By (P1)
  *      {l_s, l_t} = {l_s', l_t'}. If l_s = l_s' =: g and l_t = l_t' =: h, then
- *      k_s/k_s' = k_t'/k_t is in SS_g and TT_h. Otherwise l_s = l_t' =: g and
+ *      swap the two pairs if necessary so k_s > k_s'. The common ratio
+ *      k_s/k_s' = k_t'/k_t > 1 belongs to SS_g and TT_h. Otherwise l_s = l_t' =: g and
  *      l_t = l_s' =: h with g != h, and k_s/k_t' = k_s'/k_t is in ST_g and ST_h.
  *      Conversely, each case yields such a collision (in (b), s and s' lie in different
  *      groups, so s != s').
  *
  * (P3) The common element. At most one number lies in S and T: for two such numbers
  *      x != y, x*y = y*x is a collision. Let q be a prime with n/2 < q <= n; q is the
- *      only multiple of q that is <= n, and G_q = {q}. In a collision st = s't' the
- *      prime q divides both sides, so q is a factor on both sides; as s != s' and
- *      t != t', either s = t' = q, and then t = s', or t = s' = q, and then s = t'. So
- *      a collision that involves q needs two numbers in S and T (q and another one).
+ *      only multiple of q that is <= n, and G_q = {q}. In a collision st = s't'
+ *      involving q, both products are divisible by q. Thus q occurs on each side
+ *      of the equality. Since s != s' and t != t', either s = t' = q and t = s',
+ *      or t = s' = q and s = t'. Such a collision needs two common elements.
  *      Let F be the number of these primes; F >= 1 for n >= 2 (Bertrand's postulate).
- *      Starting from any valid pair: putting such a q into S (or T) keeps the pair
- *      valid (no new collision, as it is the only number in S and T); if no number
- *      lies in S and T, putting one such q into both sides keeps it valid; if c is in
- *      S and T and is not such a prime, remove c from the side that does not contain q
- *      (for a fixed such q, in S or T) and put q into that side instead. None of these
- *      steps decreases |S| or |T|. Hence we may assume: all F primes are used, exactly
- *      one of them lies in S and T, and no other number does. These primes contribute
- *      j to |S| and F + 1 - j to |T| for any 1 <= j <= F, and every choice is valid.
+ *      Fix one such q. If q is not already common, choose a set missing q and
+ *      remove the old common element from that set if one exists. Now put q into
+ *      both sets. Neither size has decreased and q is the only common element,
+ *      so the argument above rules out new collisions. Put each unused prime
+ *      in (n/2, n] on either side. Each of these primes can also be moved between
+ *      sides as long as q remains the only common element. Hence the F primes can
+ *      contribute j to |S| and F + 1 - j to |T| for every 1 <= j <= F.
  *
  * (P4) Groups with at least two elements. By (P3) their elements lie in at most one
  *      of S, T. A choice for such a group is a pair of disjoint sets of its k-values
@@ -56,9 +57,10 @@
  *      groups is a ratio u/v (v < u, lowest terms) of two k-values of one group, so only
  *      these ratios (in the four roles SS, TT, ST with s > t, ST with s < t) are kept,
  *      as bit masks (a ratio of the center that is not among them cannot meet a ratio
- *      of a group). A choice whose sizes are <= and whose masks contain those of another
- *      choice is dropped: replacing it by the other one keeps the pair valid. (With 77,
- *      the choices of G_7 and G_11 are all kept, see (P9).)
+ *      of a group). If a replacement has both sizes at least as large and each
+ *      mask contained in the original one (including pc for 49, see (P9)), it
+ *      cannot introduce a conflict. Keep one representative on ties. When 77
+ *      is used, retain all choices of G_7 and G_11 in the exact search (P9).
  *
  * (P5) Dynamic program. These groups are taken in order of non-increasing largest
  *      k-value m_i (ties by increasing p, so G_7 and G_11 come first when 77 <= n <= 90).
@@ -66,7 +68,8 @@
  *      groups i, i+1, ... when the center and groups before i have used the ratios in
  *      mask. These groups only involve ratios with numerator <= m_i, so only those bits
  *      are kept in the memo key. Choices of group i with the same bits for the groups
- *      after i form a class and share one lookup of dp(i + 1, .).
+ *      after i form a class and share one lookup of dp(i + 1, .), except when
+ *      the choice of G_7 determines extra exclusions for G_11 in (P9).
  *
  * (P6) Symmetry. Exchanging S and T preserves validity and |S|*|T|. So the first element
  *      of C (in search order) that is put into S or T is put into S. This is used only
@@ -76,7 +79,7 @@
  *      center elements put into S and T so far. Adding elements only adds ratios, so the
  *      masks only grow along a branch, and a remaining center element that cannot be put
  *      into S now (by (a) within C) can never be put into S later (same for T). For the
- *      groups the search uses a relaxed dp: when 7 is large, only the ratios u/v with
+ *      groups the search uses a relaxed dp: for 49 <= n <= 90, only ratios u/v with
  *      u <= RELAX_U (default 4) are kept and the conditions of (P9) are left out; fewer
  *      conditions allow more choices, so its pairs dominate the exact ones. (Otherwise
  *      the relaxed dp is the exact one.) For a child, the parent's front is an upper
@@ -86,7 +89,10 @@
  *      |S| <= X0 + i and |T| <= Y0 + j, where X0 = x + a + 1 + e_S, Y0 = y + b + 1 + e_T
  *      (e_S, e_T: the exceptional numbers in S, in T), i <= cS + F - 1, j <= cT + F - 1
  *      and i + j <= cA + F - 1 (the 1s and the F - 1 come from (P3)). The program
- *      maximizes X*Y over these constraints. When all of C is decided, the exact dp
+ *      maximizes X*Y over these constraints. Since the capacities allow the full
+ *      total increment and the product is nondecreasing, fix X+Y at its maximum.
+ *      The feasible X form an integer interval; the product is largest at the
+ *      feasible integer nearest (X+Y)/2. When all of C is decided, the exact dp
  *      gives the exact value. With 77, the dp without the conditions for 77 is an upper
  *      bound first; then for each choice of G_7, the dp of the later groups without them
  *      bounds that choice, and the dp with them is computed only for the choices that
@@ -137,20 +143,21 @@
  * the exact dp; the memo of the relaxed dp is shared.
  *
  * Build:  gcc -O3 -std=c17 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Werror
- *             -fopenmp 397205_01.c -o 397205_01
+ *             -fopenmp 397205_04.c -o 397205_04
  *         (macOS with Homebrew GCC: gcc-14 ...; without -fopenmp it runs on one thread).
- *         OMP_NUM_THREADS sets the threads. Memory: the memo of the exact dp takes
- *         2^k * 56 bytes per thread for -DMEMO_BITS=k (default k = 20: 56 MB), the
- *         shared memo of the relaxed dp 2^k * 32 bytes for -DSHARED_BITS=k (default
- *         k = 22: 128 MB). Full memos make the program slower, never wrong; for
- *         77 <= n <= 90, -DMEMO_BITS=22 (224 MB per thread) is faster. When the shared
- *         memo is full (this is reported), each thread also keeps the other relaxed
- *         fronts in a memo of the size of its exact one.
+ *         OMP_NUM_THREADS sets the thread count with OpenMP. On typical 64-bit
+ *         systems each worker allocates two memos of 56 * 2^k bytes each (-DMEMO_BITS=k,
+ *         default 20: 56 MiB each). The second is used only for relaxed fronts
+ *         that do not fit in the shared memo. The shared memo takes 32 * 2^k
+ *         bytes (-DSHARED_BITS=k, default 22: 128 MiB). Increasing MEMO_BITS to
+ *         22 may help for 77 <= n <= 90, but each worker then allocates two
+ *         224 MiB memos. A full memo may cause recomputation, not lost solutions.
  *         For n >= 91 the prime 7 stays in the center, which is much slower.
- * Usage:  ./397205_01 N        computes a(1..N), N <= MAXN (default 140)
+ * Usage:  ./397205_04 N        computes a(1..N), N <= MAXN (default 140)
  * Output: the terms on stdout as "1, 2, 4, ...", a witness and the time for each n
- *         on stderr, and the b-file b397205_01.txt ("n a(n)" per line), rewritten
- *         safely after each new term.
+ *         on stderr, and the b-file b397205_04.txt ("n a(n)" per line), rewritten
+ *         atomically after each new term. A node count prefixed by >= has
+ *         reached the diagnostic counter limit; this does not affect the search.
  * Restart: run the same command again. Saved terms are recomputed from n = 1 and
  *         compared (the program stops if one differs), so a restart saves no time; it
  *         only continues the file. Lines beyond N are kept.
@@ -161,6 +168,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -225,8 +233,8 @@ typedef struct { u64 ss, tt, sp, sn, pc; int a, b; unsigned sbits, tbits; } Choi
 typedef struct { const uint8_t *p; size_t len; } Front; /* pairs (p[2t], p[2t+1]) */
 typedef struct { u64 k0, k1, k2, k3; uint32_t off; uint16_t len; int16_t level; } Entry;
 
-static const char *const bfileName = "b397205_01.txt";
-static const char *const lockName = "b397205_01.txt.lock";
+static const char *const bfileName = "b397205_04.txt";
+static const char *const lockName = "b397205_04.txt.lock";
 
 /* ------------------------------------------------------------------ errors */
 
@@ -262,10 +270,10 @@ static int G_, gm_[MAXN], gp_[MAXN];       /* groups with >= 2 elements: largest
                                               largest k non-increasing */
 static int gsz_[MAXN], gk_[MAXN][MAXM];    /* number and list of the k-values of a group */
 static bool special7_;                     /* 49 <= n <= 90: 7 is treated as large (P9) */
-static int nEx_;                           /* exceptional numbers: 49, and 77 if n >= 77 */
+static int nEx_;                           /* 49 for 49..90, also 77 for 77..90 */
 static int side_[2];                       /* case of (P9) for 49, 77: 0 unused, 1 S, 2 T */
 static int extraS_, extraT_;               /* exceptional numbers in S, in T */
-static int lev11_;                         /* the level of G_11 (1 if 77 <= n), or -1 */
+static int lev11_;                         /* level of G_11 (1 for 77..90), or -1 if absent */
 static unsigned g11Bits_;                  /* the k-values of G_11 as bits */
 static u64 cbit_[MAXN + 1];                /* (P9) the bit of a center element, else 0 */
 static u64 pcRel_, rel77_;                 /* center elements a*b of (P9) for 49, for 77 */
@@ -351,7 +359,7 @@ static void clearMemo(Memo *mm) {
     mm->poolUsed = 0;
 }
 
-/* The memo of the relaxed dp, shared by all threads (it is used only when 7 is large).
+/* The memo of the relaxed dp, shared by all threads (used only for 49..90).
    Entries are added during a term but never changed or removed until it ends; the
    table is emptied between terms. A writer fills an entry and the pool, then stores
    the key (release); a reader that loads that key (acquire) sees the whole entry.
@@ -374,11 +382,25 @@ static void clearShared(void) {
     sharedCount_ = sharedUsed_ = 0;
 }
 
+/* Hash mixing intentionally keeps only the low 64 bits. The overflow
+   builtins return these bits even when the mathematical result is larger. */
+static u64 mul64(u64 x, u64 y) {
+    u64 result;
+    (void)__builtin_mul_overflow(x, y, &result);
+    return result;
+}
+
+static u64 add64(u64 x, u64 y) {
+    u64 result;
+    (void)__builtin_add_overflow(x, y, &result);
+    return result;
+}
+
 static size_t mix(u64 h) {
     h ^= h >> 31;
-    h *= 0x94D049BB133111EBu;
+    h = mul64(h, 0x94D049BB133111EBu);
     h ^= h >> 29;
-    h *= 0xBF58476D1CE4E5B9u;
+    h = mul64(h, 0xBF58476D1CE4E5B9u);
     h ^= h >> 32;
     return (size_t)h;
 }
@@ -426,13 +448,13 @@ static bool storeShared(u64 key, const uint8_t *pairs, size_t len) {
 }
 
 static size_t hashKey(int level, const u64 *k) {
-    u64 h = k[0] * 0x9E3779B97F4A7C15u;
-    h ^= (k[1] + 0x632BE59BD9B4E019u) * 0xC2B2AE3D27D4EB4Fu;
-    h ^= (k[2] + 0x85EBCA77C2B2AE63u) * 0x165667B19E3779F9u;
-    h ^= (k[3] + 0x27D4EB2F165667C5u) * 0xD6E8FEB86659FD93u;
-    h ^= (u64)(level + 1) * 0xFF51AFD7ED558CCDu;
+    u64 h = mul64(k[0], 0x9E3779B97F4A7C15u);
+    h ^= mul64(add64(k[1], 0x632BE59BD9B4E019u), 0xC2B2AE3D27D4EB4Fu);
+    h ^= mul64(add64(k[2], 0x85EBCA77C2B2AE63u), 0x165667B19E3779F9u);
+    h ^= mul64(add64(k[3], 0x27D4EB2F165667C5u), 0xD6E8FEB86659FD93u);
+    h ^= mul64((u64)(level + 1), 0xFF51AFD7ED558CCDu);
     h ^= h >> 31;
-    h *= 0x94D049BB133111EBu;
+    h = mul64(h, 0x94D049BB133111EBu);
     h ^= h >> 29;
     return (size_t)h & (TABLE_SIZE - 1);
 }
@@ -826,8 +848,8 @@ static void setup(int n, Ctx *c0) {
             for (int q = 0; q < gsz_[1]; ++q)
                 if (gk_[0][j] * gk_[1][q] <= n)
                     rel77_ |= cbit_[gk_[0][j] * gk_[1][q]];
-    /* (P7) relaxed problem: ratios u/v with u <= RELAX_U only (if 7 is large; then
-       M >= 7 > RELAX_U) */
+    /* (P7) For 49..90 keep only ratios with u <= RELAX_U in the relaxation.
+       At 49..55 the largest k of G_7 is 6 because 49 is exceptional. */
     if (special7_) {
         rLow_ = upTo_[RELAX_U];
         relaxLow_ = lowBits(rLow_);
@@ -1222,8 +1244,13 @@ static void leaf(Ctx *c, Mask used) {
     }
 }
 
+/* Counts are diagnostic only. Saturate both local and combined counts. */
+static long long addNodes(long long a, long long b) {
+    return b > LLONG_MAX - a ? LLONG_MAX : a + b;
+}
+
 static void search(Ctx *c, int j, Mask used, bool first) {
-    ++c->nodes;
+    c->nodes = addNodes(c->nodes, 1);
     const long best = readBest();
     if (fullBound(c, j) <= best) /* at j = K_ an upper bound; leaf() finds the value */
         return;
@@ -1383,10 +1410,12 @@ static long computeTerm(int n, long previous, long long *nodes) {
 #else
             Ctx *c = &ctx_[0];
 #endif
-            runTask(c, tasks_ + (size_t)i * (size_t)depth_);
+            /* At depth zero collect records one empty prefix without allocating
+               tasks_. Neither pointer arithmetic nor a read is needed then. */
+            runTask(c, depth_ == 0 ? NULL : tasks_ + (size_t)i * (size_t)depth_);
         }
         for (int t = 0; t < nThreads_; ++t)
-            *nodes += ctx_[t].nodes;
+            *nodes = addNodes(*nodes, ctx_[t].nodes);
     }
     side_[0] = side_[1] = 0;
     extraS_ = extraT_ = 0;
@@ -1557,7 +1586,7 @@ static void writeAll(const long *a, int count) {
 
 static void usage(FILE *out) {
     fprintf(out,
-            "Usage: 397205_01 N   (1 <= N <= %d)\n"
+            "Usage: 397205_04 N   (1 <= N <= %d)\n"
             "Computes a(1..N) of A397205, prints them on stdout (witnesses on stderr) and\n"
             "keeps the b-file %s up to date. Saved terms are recomputed and compared.\n",
             MAXN, bfileName);
@@ -1649,8 +1678,9 @@ int main(int argc, char **argv) {
         fprintf(stderr, "a(%d) = %ld = %d*%d,", n, value, ns, nt);
         printSet("S", S, ns);
         printSet("T", T, nt);
-        fprintf(stderr, "  (%.2f s, %lld nodes%s)\n", seconds, nodes,
-                sharedFull_ ? "; shared memo full, a larger SHARED_BITS is faster" : "");
+        fprintf(stderr, "  (%.2f s, %s%lld nodes%s)\n", seconds,
+                nodes == LLONG_MAX ? ">=" : "", nodes,
+                sharedFull_ ? "; shared memo full, increasing SHARED_BITS may help" : "");
     }
     if (printf("\n") < 0 || fflush(stdout) != 0)
         fail("writing to stdout");
