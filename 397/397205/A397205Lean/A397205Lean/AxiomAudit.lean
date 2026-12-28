@@ -574,6 +574,8 @@ import A397205Lean
 #print axioms A397205Lean.SearchProof.budget
 #print axioms A397205Lean.SearchProof.large_extension
 #print axioms A397205Lean.SearchProof.canAdd_iff
+#print axioms A397205Lean.SearchProof.zone_inside
+#print axioms A397205Lean.SearchProof.placement_iff
 #print axioms A397205Lean.SearchProof.guard
 #print axioms A397205Lean.SearchProof.branchCost_le
 #print axioms A397205Lean.SearchProof.price
@@ -588,3 +590,15 @@ import A397205Lean
 #print axioms A397205Lean.SearchProof.upper_of_evaluation
 #print axioms A397205Lean.SearchProof.exact_value
 #print axioms A397205Lean.SearchProof.sequence
+#print axioms A397205Lean.SearchProof.from_sorted_options
+#print axioms A397205Lean.SearchProof.option_width
+#print axioms A397205Lean.SearchProof.ordinary_room
+#print axioms A397205Lean.SearchProof.seven_room
+#print axioms A397205Lean.SearchProof.cells_room
+#print axioms A397205Lean.SearchProof.bound_short
+#print axioms A397205Lean.SearchProof.shortlist_room
+#print axioms A397205Lean.SearchProof.shortlist_short
+#print axioms A397205Lean.SearchProof.early_initial_room
+#print axioms A397205Lean.SearchProof.early_step_room
+#print axioms A397205Lean.SearchProof.early_union_room
+#print axioms A397205Lean.SearchProof.early_short

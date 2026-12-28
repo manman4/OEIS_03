@@ -112,3 +112,4 @@ import A397205Lean.Prices
 import A397205Lean.Finish
 import A397205Lean.Connect
 import A397205Lean.Certificate
+import A397205Lean.TableStorage

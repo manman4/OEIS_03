@@ -54,6 +54,8 @@ lake build +A397205Lean.AxiomAudit
 - `Crossing`、`MixedUnion`、`BridgeRows`、`Add49`、`Hidden`、`Forbidden`、`Observable` は、中心部分と7の倍数をまたぐ比や、49の追加で生じる比のうち、通常群の選択に影響するものを特定する。
 - `Residual`、`RealPath`、`Separate`、`Split`、`Permission`、`Route`、`Extend` は、任意の正規化済みの解から後続群の選択を復元し、中心部分の枝刈りに用いる上界を適用できることを示す。
 - `Guard`、`Prices`、`Finish`、`Connect` は、固定した中心部分からの評価を扱う。49 ≤ n ≤ 76 では通常群の処理後に49の置き場所を決められる。77 ≤ n ≤ 97 では先に49の配置を決めて禁止情報を更新する。
+- [Guard.lean](A397205Lean/Guard.lean) の `placement_iff` は、中心部分と7の群を合わせた左右の集合がすでに積の相異性を満たすとき、積マスクの検査と、その範囲内で49を追加できることの同値性を左右それぞれについて示す。外側の群との衝突は別途検査する。
+- [TableStorage.lean](A397205Lean/TableStorage.lean) は、各群の選択肢から作った整列済みの行について、群の互いに素な分割から左右それぞれの個数を抑える。`bound_short`、`shortlist_short`、`early_short` は、n ≤ 97 で上界表と候補表の値を16ビット符号なし整数に変換しても値が変わらないことを示す。49の配置決定後は、決定済みの集合に含めて数える。
 
 ## 外部計算との境界
 
