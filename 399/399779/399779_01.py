@@ -2,16 +2,16 @@
 """A399779: maximum size a(n) of a set S in {1, ..., n} such that x does not
 divide y*z for any x, y, z in S with x != y and x != z (y = z is allowed).
 
-Usage:   python3 399779_02.py N [--workers W] [--search-seconds T] [--check K]
-Needs:   Python 3.8 or later and OR-Tools  (pip install ortools)
-Output:  b399779_02.txt with lines "n a(n)" for n = 1..N.  The file is
-         rewritten whenever a new block of terms is proved, so an interrupted
-         run keeps them.  Lines beyond N are kept.  Saved terms are never
-         trusted: all terms are computed again from n = 1 and compared with
-         the file; a mismatch stops the run without touching the file.
+Usage:   python3 399779_01.py N [--workers W] [--search-seconds T] [--check K]
+Needs:   Python 3.8+ with compatible OR-Tools and POSIX file locking.
+Output:  b399779_01.txt in the working directory, with lines "n a(n)".
+         Recompute from 1 to N. Compare the overlap with any existing table
+         before extending it. A shorter run or a mismatch leaves it intact.
+         Replace the file atomically only when a proved block extends it.
+         The empty b399779_01.txt.lock file can remain between runs.
 
 ----------------------------------------------------------------------------
-Mathematics (every fact used by the program is proved here)
+Mathematics of the reduction
 
 Call a set C admissible if x does not divide y*z for x, y, z in C, x != y,
 x != z.  Subsets of admissible sets are admissible.
@@ -23,7 +23,8 @@ x != z.  Subsets of admissible sets are admissible.
 
     where Q(C) is the set of primes dividing some element of C.
     Proof.  If |S| >= 2 then 1 is not in S (1 divides y*y).  Let S be
-    admissible with primes P and composites C.  A prime p in S divides no
+    admissible, replacing {1} by {2} if needed. Write P for its primes
+    and C for its composites. A prime p in S divides no
     other y in S (else p | y*y), so P and Q(C) are disjoint and
     |S| <= pi(n) - |Q(C)| + |C|.  Conversely, for admissible C let P be the
     primes <= n outside Q(C); then P u C is admissible.  For x = p in P,
@@ -43,8 +44,9 @@ x != z.  Subsets of admissible sets are admissible.
         then p | x, so by (M1) some z != x in C has p | z, and x | y*z.
     (T) Triple rule.  If x, y are in C and (P) does not apply, then x is the
         only element of C divisible by r.
-    Conversely (P), (T), (M1) and (M2) imply admissibility, so the model
-    below describes exactly the sets of this shape.
+    Conversely (P) and (T) exclude every violation, since a forbidden
+    z != x would be a second multiple of r. The model also imposes (M1),
+    (M2) and the symmetry restrictions below to retain an optimum.
     (F) Filter.  A number c is removed from the candidates if for some prime
         p | c no other remaining candidate y with p | y is allowed with c by
         (P); by (M1) c cannot be in C.  This is repeated.
@@ -59,15 +61,18 @@ x != z.  Subsets of admissible sets are admissible.
     dividing m, and permuting such primes keeps everything except the bound
     <= n.  Give the set {m : q*m in C} with the largest maximum to the
     smallest such prime in Q(C), the next one to the next prime, and so on.
-    All elements stay <= n (Hall's argument for nested ranges), so also
+    Indeed, if a < b have cofactor maxima A < B, swapping the groups
+    gives maxima a*B and b*A, both <= b*B <= n. Repeating gives
     (S2) for consecutive primes a < b with a > sqrt(n): if b*m is in C, then
          a*m' is in C for some m' >= m.
     The new sets are again least best sets, so (M), (P), (T), (F) still hold.
 
-(J) Steps.  g(n-1) <= g(n) <= g(n-1) + 1: a set for n-1 is a set for n, and
-    removing n from a best S for n gives a(n) - 1 <= a(n-1); g does not
-    change at primes.  Let J_v be the least n with g(n) >= v.  If a checked
-    set shows g(m) >= v and the solver proves that gain v is impossible below
+(J) Steps. Define g(1) = 0 by the empty composite set. For n >= 2,
+    g(n-1) <= g(n) <= g(n-1) + 1: old composite sets remain available
+    and removing n from C loses at most one unit of gain. At primes the
+    composite pool is unchanged. Let J_v be the least n with g(n) >= v
+    for v >= 1, or infinity if there is no such n. If a checked
+    set shows g(m) >= v and the solver excludes gain >= v below
     m, then J_v = m, and a(n) = pi(n) + #{v : J_v <= n} for n >= 2.
 
 Computation.  CP-SAT (OR-Tools) solves the model: Boolean x_c for each
@@ -76,14 +81,17 @@ sum x - sum u.  Upper bounds come from the solver's optimality proofs.
 Every set it returns is checked again here without the model: the whole set
 S = C u {primes <= n outside Q(C)} is tested against the definition, and
 |S| = pi(n) + gain is checked.
-For each v the program searches (time-limited) for a set of gain v whose
-largest element m is as small as possible.  Unless that search already
+For each v the time-limited search minimizes the largest composite m
+subject to gain >= v. This works even in the model built at N: for each
+m <= N a least best set at m normalized by (S) survives (F) at N by
+(M1) and (P), and primes > sqrt(N) are also > sqrt(m). Thus the model
+keeps a witness up to m whenever g(m) >= v. Unless that search already
 proves m minimal, the solver maximizes the gain at m - 1: a set of gain
 >= v there has a smaller largest element and the step is repeated; otherwise
-J_v = m is proved.  When no set of gain v is found, the gain at N itself is
+J_v = m is proved.  When no set of gain >= v is found, the gain at N itself is
 maximized; if it is v - 1, the run is complete.
 --check K also solves the original definition directly (all of 1..n, no
-reduction and no derived rule) for n <= K and compares (slow beyond ~100).
+reduction) for n <= min(K, N) before saving those terms (slow beyond ~100).
 ----------------------------------------------------------------------------
 """
 import argparse
@@ -101,7 +109,7 @@ try:
 except ImportError:
     sys.exit("Error: OR-Tools is needed (pip install ortools)")
 
-BFILE = "b399779_02.txt"
+BFILE = "b399779_01.txt"
 MAX_N = 100000
 
 
@@ -338,7 +346,7 @@ def open_lock():
 def read_saved():
     """The complete, valid lines of the b-file: [None, a(1), a(2), ...]."""
     try:
-        fd = os.open(BFILE, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        fd = os.open(BFILE, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
     except FileNotFoundError:
         return [None]
     except OSError as e:
@@ -347,33 +355,32 @@ def read_saved():
         st = os.fstat(f.fileno())
         if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
             sys.exit(f"Error: {BFILE} is not a plain file")
-        data = f.read()
-    lines = data.split(b"\n")[:-1]  # text after the last newline is incomplete
-    terms = [None]
-    for i, raw in enumerate(lines, 1):
-        mt = re.fullmatch(rb"([1-9][0-9]{0,8}) ([0-9]{1,9})", raw)
-        if not mt or int(mt.group(1)) != i:
-            sys.exit(f"Error: line {i} of {BFILE} is not valid; file left as it is")
-        value = int(mt.group(2))
-        previous = terms[-1] if i > 1 else 0
-        if not 1 <= value <= i or not 0 <= value - previous <= 1:
-            sys.exit(f"Error: a({i}) = {value} in {BFILE} is impossible; "
-                     "file left as it is")
-        terms.append(value)
+        terms = [None]
+        # A final row without a newline still counts. Never discard a
+        # malformed tail or replace a file we have not fully parsed.
+        for i, raw in enumerate(f, 1):
+            mt = re.fullmatch(rb"([1-9][0-9]{0,8}) ([0-9]{1,9})\n?", raw)
+            if not mt or int(mt.group(1)) != i:
+                sys.exit(f"Error: line {i} of {BFILE} is not valid; file left as it is")
+            value = int(mt.group(2))
+            previous = terms[-1] if i > 1 else 0
+            if not 1 <= value <= i or not 0 <= value - previous <= 1:
+                sys.exit(f"Error: a({i}) = {value} in {BFILE} is impossible; "
+                         "file left as it is")
+            terms.append(value)
     return terms
 
 
-def write_terms(terms, saved):
-    """Writes terms[1..] and the saved lines after them, atomically."""
+def write_terms(terms):
+    """Atomically save a verified extension of the table."""
     if os.path.lexists(BFILE):
         st = os.lstat(BFILE)
         if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
             sys.exit(f"Error: {BFILE} is not a plain file; not replacing it")
-    rows = terms[1:] + saved[len(terms):]
     fd, tmp = tempfile.mkstemp(prefix="." + BFILE + ".", dir=".")
     try:
         with os.fdopen(fd, "w") as f:
-            for i, value in enumerate(rows, 1):
+            for i, value in enumerate(terms[1:], 1):
                 f.write(f"{i} {value}\n")
             f.flush()
             os.fsync(f.fileno())
@@ -426,11 +433,15 @@ def main():
             if saved[n] != terms[n]:
                 sys.exit(f"Error: computed a({n}) = {terms[n]} but {BFILE} has "
                          f"{saved[n]}; file left as it is")
-        write_terms(terms, saved)
+        for n in range(done + 1, min(check, upto) + 1):
+            if direct_a(n, workers) != terms[n]:
+                sys.exit(f"Error: the direct check fails at n = {n}")
+        if upto >= len(saved):  # saved[0] is a placeholder
+            write_terms(terms)
         return upto
 
     steps = []  # J_1 < J_2 < ...
-    done = 0    # a(1..done) are proved and written
+    done = 0    # a(1..done) are proved and present in the table
     v = 1
     while True:
         t0 = time.time()
@@ -442,7 +453,7 @@ def main():
                     sys.exit("Error: inconsistent values of g")
                 done = publish(steps, N, done)
                 print(f"g({N}) = {value} proved ({time.time() - t0:.0f} s); "
-                      f"a(1..{N}) written to {BFILE} "
+                      f"a(1..{N}) verified in {BFILE} "
                       f"(total {time.time() - start:.0f} s)", flush=True)
                 break
             found = (chosen, False)
@@ -465,9 +476,6 @@ def main():
         v += 1
 
     if check:
-        for n in range(1, min(check, N) + 1):
-            if direct_a(n, workers) != term(n, steps):
-                sys.exit(f"Error: the direct check fails at n = {n}")
         print(f"direct check of the definition passed for n <= {min(check, N)}")
     os.close(lock)
 
