@@ -5,7 +5,7 @@
  * A pair (S, T) is "valid" if (s, t) -> s*t is injective on S x T. For x != y,
  * r(x, y) denotes max(x, y)/min(x, y) in lowest terms (an unordered ratio > 1).
  *
- * Facts used by the program (all proved here):
+ * Reductions and proofs (P3 invokes Bertrand's postulate):
  *
  * (P1) Groups. Call a prime p large if p*p > n; for 49 <= n <= 90 call 7 large too
  *      (then the large primes are 7 and the primes >= 11). A number <= n with two large
@@ -158,9 +158,11 @@
  *         on stderr, and the b-file b397205_04.txt ("n a(n)" per line), rewritten
  *         atomically after each new term. A node count prefixed by >= has
  *         reached the diagnostic counter limit; this does not affect the search.
- * Restart: run the same command again. Saved terms are recomputed from n = 1 and
- *         compared (the program stops if one differs), so a restart saves no time; it
- *         only continues the file. Lines beyond N are kept.
+ * Restart: the whole b-file is parsed, including a final row without a newline.
+ *         Malformed rows stop the run before any file update. Terms 1..N are
+ *         recomputed from scratch and compared with any saved values in that
+ *         range. A mismatch stops the run. Rows beyond N are kept without
+ *         recomputing their values.
  */
 #if defined(__linux__)
 #define _DEFAULT_SOURCE
@@ -285,7 +287,7 @@ static int pos_[MAXN + 1];                 /* index of x in cen_, or -1 */
 static int M_, ridx_[MAXM + 1][MAXM + 1];  /* bit index of the ratio u/v, or -1 */
 static int upTo_[MAXM + 1];                /* number of ratio bits with numerator <= u */
 static int rid_[MAXN + 1][MAXN + 1];       /* index of the ratio r(x, y) */
-static u64 rbit_[MAXN + 1][MAXN + 1];      /* its bit if both terms are <= M, else 0 */
+static u64 rbit_[MAXN + 1][MAXN + 1];      /* bit for a ratio present in some G_p, else 0 */
 static int R_;                             /* number of ratio bits */
 /* The choices of each group i, ordered by their bits for the groups after i
    ("classes"): choice j of class k is lv[i][j] with start[i][k] <= j < start[i][k + 1]. */
@@ -1460,7 +1462,7 @@ static void checkPlainFile(int fd, const char *name) { /* regular, exactly one l
 }
 
 static void takeLock(void) {
-    const int fd = open(lockName, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0644);
+    const int fd = open(lockName, O_RDWR | O_CREAT | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC, 0644);
     if (fd < 0)
         fail("open %s: %s", lockName, strerror(errno));
     checkPlainFile(fd, lockName);
@@ -1472,10 +1474,12 @@ static void takeLock(void) {
     /* the descriptor stays open until the program ends */
 }
 
+enum { MAX_DIGITS = 18 };
+
 static bool parseNumber(const char *text, size_t length, long low, long high, long *value) {
-    if (length == 0 || length > 18)
+    if (length == 0 || length > MAX_DIGITS)
         return false;
-    char buffer[20];
+    char buffer[MAX_DIGITS + 1];
     for (size_t i = 0; i < length; ++i) {
         if (text[i] < '0' || text[i] > '9')
             return false;
@@ -1488,27 +1492,24 @@ static bool parseNumber(const char *text, size_t length, long low, long high, lo
     return errno == 0 && *end == '\0' && *value >= low && *value <= high;
 }
 
-/* Reads the complete lines "n a(n)" of the b-file into saved[1..]; returns the count.
-   An incomplete last line is ignored. Stops without changes if a line is bad. */
+/* Parse every row, with or without a final newline. O_NONBLOCK lets us
+   reject a FIFO via fstat even when no writer has opened it. */
 static int readSaved(long *saved) {
-    const int fd = open(bfileName, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    const int fd = open(bfileName, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
     if (fd < 0) {
         if (errno == ENOENT)
             return 0;
         fail("open %s: %s", bfileName, strerror(errno));
     }
     checkPlainFile(fd, bfileName);
-    size_t size = 0, cap = 1 << 16;
-    char *data = xcalloc(cap, 1);
+    /* Two decimal fields, a space and a newline per row, plus one byte
+       to detect an oversized file without allocating unbounded memory. */
+    char data[MAXN * (2 * MAX_DIGITS + 2) + 1];
+    size_t size = 0;
     for (;;) {
-        if (size == cap) {
-            cap *= 2;
-            char *grown = realloc(data, cap);
-            if (grown == NULL)
-                fail("out of memory");
-            data = grown;
-        }
-        const ssize_t got = read(fd, data + size, cap - size);
+        if (size == sizeof data)
+            fail("%s: file too large", bfileName);
+        const ssize_t got = read(fd, data + size, sizeof data - size);
         if (got < 0)
             fail("read %s: %s", bfileName, strerror(errno));
         if (got == 0)
@@ -1518,11 +1519,9 @@ static int readSaved(long *saved) {
     close(fd);
     int count = 0;
     size_t pos = 0;
-    for (;;) {
+    while (pos < size) {
         const char *nl = memchr(data + pos, '\n', size - pos);
-        if (nl == NULL)
-            break;
-        const size_t end = (size_t)(nl - data);
+        const size_t end = nl == NULL ? size : (size_t)(nl - data);
         const char *line = data + pos;
         const size_t length = end - pos;
         const char *space = memchr(line, ' ', length);
@@ -1539,11 +1538,8 @@ static int readSaved(long *saved) {
             fail("%s: line %ld is smaller than line %ld", bfileName, n, n - 1);
         saved[n] = value;
         count = (int)n;
-        pos = end + 1;
+        pos = nl == NULL ? size : end + 1;
     }
-    if (pos != size)
-        fprintf(stderr, "Note: ignoring an incomplete last line of %s\n", bfileName);
-    free(data);
     return count;
 }
 
