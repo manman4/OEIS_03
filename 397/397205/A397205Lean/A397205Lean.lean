@@ -14,3 +14,6 @@ import A397205Lean.Frontier
 import A397205Lean.Search
 import A397205Lean.Seven
 import A397205Lean.Partition
+import A397205Lean.Flags
+import A397205Lean.Masks
+import A397205Lean.Core
