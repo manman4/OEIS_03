@@ -48,7 +48,19 @@ lake build +A397205Lean.AxiomAudit
 - `Compress`、`Tail`、`TailKey` は、後続群の候補を左右の要素数で絞る再帰と、禁止情報を絞ったキャッシュの再利用を扱う。
 - `Collect`、`TailPass`、`Realize`、`FinishMove`、`Combine`、`Schedule`、`ExactTail` では、通常群と末尾の単独素数を実際に結合する。`Tail.complete` は各許容配置に対して左右のサイズがともに元以上の代表が残ることを示す。
 - `Generate`、`Prefix`、`Decompose`、`Divide`、`Reassemble`、`NoSeven` で、候補生成と元の集合との対応を示す。`Tail.no_seven` は n < 49 で、通常群のマスクが各素数の倍数全体を表すとき、中心部分を固定した正規化済みの任意の配置に対し、両側の要素数で劣らない許容な結合を得る。
+- `NewRatio`、`VisitBits`、`VisitTest`、`Delta`、`Update`、`VisitLinks` は、中心部分に1個の元を追加したときの比と衝突検査を扱う。
+- `Register`、`VisitState`、`VisitBound`、`Track`、`Choices`、`Prune`、`Walk` は、中心部分の走査で元を左に置く、右に置く、使わないという選択を追跡し、対称性と上界による枝刈りを正当化する。
+- `Seen`、`Cached`、`LinkPath`、`Complete`、`CombineEarly` は、後続群の再帰探索での上界、再訪判定、末尾の候補への接続を扱う。
+- `Crossing`、`MixedUnion`、`BridgeRows`、`Add49`、`Hidden`、`Forbidden`、`Observable` は、中心部分と7の倍数をまたぐ比や、49の追加で生じる比のうち、通常群の選択に影響するものを特定する。
+- `Residual`、`RealPath`、`Separate`、`Split`、`Permission`、`Route`、`Extend` は、任意の正規化済みの解から後続群の選択を復元し、中心部分の枝刈りに用いる上界を適用できることを示す。
+- `Guard`、`Prices`、`Finish`、`Connect` は、固定した中心部分からの評価を扱う。49 ≤ n ≤ 76 では通常群の処理後に49の置き場所を決められる。77 ≤ n ≤ 97 では先に49の配置を決めて禁止情報を更新する。
 
 ## 外部計算との境界
 
-有限探索と具体的な積の検査は C++ が行う。中心部分の逐次更新、7の倍数を別に扱う場合の禁止情報の合成、枝刈りや再訪を含む探索全体から最大性を導く証明は未完了である。C++ が出力した各項の最大性や、並列処理・ファイル出力を含む実装全体の正しさは保証していない。
+[Certificate.lean](A397205Lean/Certificate.lean) で、有限計算と最大値の関係をまとめる。以下の定理は `A397205Lean.SearchProof` 名前空間にある。
+
+- `upper_of_evaluation` は、縮約した探索の評価記録 `Evaluation n best` から `a n ≤ best` を導く。記録には表の構成条件、根からの分岐と打ち切りの比較、末端での候補評価が含まれる。
+- `exact_value` は、n = 1 の直接計算、または 2 ≤ n ≤ 97 の探索評価と証人の検査から `a n = best` を導く。証人について左右の要素数の積、元の範囲、全ての積が相異なることを検査する。
+- `sequence` は、上限が97以下で各項の `Checked` が成り立つとき、1から上限までの値を順に並べた列が定義による列と一致することを示す。
+
+各 n の探索と証人検査は C++ が行う。Lean のビルドでは各 n の評価記録を生成・照合しない。数値だけを収めた b-file からは `Checked` を導けない。C++ の実行、並列処理、ファイルへの書き込みは形式検証の範囲外である。
