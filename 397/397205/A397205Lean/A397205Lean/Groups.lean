@@ -104,7 +104,7 @@ theorem Outer.coeff_free (hp : Outer n p) (hq : Outer n q) (hi : n ≤ 97)
 theorem scale_products {a b c d : ℕ} (hp : 0 < p) :
     p*a*(p*b) = p*c*(p*d) ↔ a*b = c*d := by
   rw [mul_mul_mul_comm p a p b, mul_mul_mul_comm p c p d]
-  exact Nat.mul_right_inj (Nat.mul_pos hp hp)
+  exact Nat.mul_right_inj (Nat.mul_pos hp hp).ne'
 
 end A397205Lean
 
